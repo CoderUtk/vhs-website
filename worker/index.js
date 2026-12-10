@@ -9,7 +9,7 @@ const SECTION_KEYS = new Set([
 
 const COOKIE_NAME = 'vhs_admin_session';
 const SESSION_MAX_AGE = 7 * 86400;
-const MAX_PAYLOAD_CHARS = 512000;
+const MAX_PAYLOAD_CHARS = 1800000;
 
 let schemaReady = false;
 

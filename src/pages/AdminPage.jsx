@@ -24,8 +24,10 @@ const SUB_TABS = {
         { key: 'subject', label: 'विषय (Subject)' },
         { key: 'category', label: 'श्रेणी (Category)' },
         { key: 'author', label: 'लेखक का नाम (Author)' },
+        { key: 'date', label: 'दिनांक (Date, वैकल्पिक)' },
         { key: 'title', label: 'आलेख शीर्षक (Article Title)' },
         { key: 'link', label: 'लिंक (URL या /path)' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, वेबसाइट पर सीधे पढ़ने हेतु)', type: 'textarea', rows: 10 },
       ],
     },
     {
@@ -37,8 +39,10 @@ const SUB_TABS = {
       fields: [
         { key: 'category', label: 'श्रेणी (Category)' },
         { key: 'author', label: 'लेखक (Author)' },
+        { key: 'date', label: 'दिनांक (Date, वैकल्पिक)' },
         { key: 'article', label: 'लेख शीर्षक (Article Title)' },
         { key: 'link', label: 'लिंक (URL या /path)' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, वेबसाइट पर सीधे पढ़ने हेतु)', type: 'textarea', rows: 10 },
       ],
     },
     {
@@ -89,8 +93,10 @@ const SUB_TABS = {
       fields: [
         { key: 'issueNumber', label: 'अंक (Issue No.)' },
         { key: 'date', label: 'दिनांक (Date)' },
+        { key: 'author', label: 'लेखक / प्रेषक (Author / Sender)' },
         { key: 'topic', label: 'विषय (Topic)' },
         { key: 'summary', label: 'सारांश (Summary)', type: 'textarea' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, ईमेल से कॉपी कर यहां पेस्ट करें)', type: 'textarea', rows: 10 },
         { key: 'url', label: 'गूगल समूह / अंक लिंक (URL)' },
       ],
     },
@@ -826,7 +832,7 @@ export default function AdminPage() {
                               <textarea
                                 id={inputId}
                                 className="admin-textarea"
-                                rows={3}
+                                rows={field.rows || 3}
                                 value={value}
                                 onChange={(e) => handleItemFieldChange(field, e.target.value)}
                               />

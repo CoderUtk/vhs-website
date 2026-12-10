@@ -14,7 +14,9 @@ export default function NewslettersPage() {
       !q ||
       (item.issueNumber || '').toLowerCase().includes(q) ||
       (item.topic || '').toLowerCase().includes(q) ||
+      (item.author || '').toLowerCase().includes(q) ||
       (item.summary || '').toLowerCase().includes(q) ||
+      (item.content || '').toLowerCase().includes(q) ||
       (item.date || '').toLowerCase().includes(q)
   );
 
@@ -93,21 +95,43 @@ export default function NewslettersPage() {
                 </tr>
               </thead>
               <tbody>
-                {issues.map((item) => (
-                  <tr key={item.id}>
-                    <td className="num">{item.issueNumber}</td>
-                    <td className="num">{item.date}</td>
-                    <td>
-                      <strong>{item.topic}</strong>
-                      {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
-                    </td>
-                    <td>
-                      <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
-                        अंक पढ़ें
-                      </SmartLink>
-                    </td>
-                  </tr>
-                ))}
+                {issues.map((item) => {
+                  const hasFullContent = Boolean((item.content || '').trim());
+                  return (
+                    <tr key={item.id}>
+                      <td className="num">{item.issueNumber}</td>
+                      <td className="num">{item.date}</td>
+                      <td>
+                        {hasFullContent ? (
+                          <Link className="ledger-link" style={{ fontSize: 'var(--text-md)' }} to={`/newsletters/${item.id}`}>
+                            <strong>{item.topic}</strong>
+                          </Link>
+                        ) : (
+                          <strong>{item.topic}</strong>
+                        )}
+                        {item.author && (
+                          <div className="muted" style={{ marginTop: '2px', fontSize: 'var(--text-xs)' }}>
+                            लेखक / प्रेषक: {item.author}
+                          </div>
+                        )}
+                        {item.summary && (
+                          <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>
+                        )}
+                      </td>
+                      <td>
+                        {hasFullContent ? (
+                          <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                            पूरा आलेख पढ़ें
+                          </Link>
+                        ) : (
+                          <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                            समूह में देखें
+                          </SmartLink>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
                 {!issues.length && (
                   <tr>
                     <td colSpan={4}>कोई मेल खाने वाला न्यूज़लेटर अंक नहीं मिला।</td>

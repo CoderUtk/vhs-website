@@ -1090,6 +1090,40 @@ body {
   background: color-mix(in oklab, var(--color-error) 10%, var(--color-paper));
 }
 
+/* On-site Article & Newsletter Reader */
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.article-reader {
+  max-width: 68ch;
+  padding: var(--space-xl);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-double) double var(--color-ink);
+  border-radius: var(--radius-card);
+}
+
+.article-prose {
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: var(--color-ink);
+}
+
+.article-prose p {
+  max-width: none;
+  margin-bottom: var(--space-md);
+  white-space: pre-line;
+}
+
+.article-prose p:last-child {
+  margin-bottom: 0;
+}
+
 /* Footer Colophon */
 .site-footer {
   padding-block: var(--space-2xl) var(--space-xl);

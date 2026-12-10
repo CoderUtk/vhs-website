@@ -46,13 +46,13 @@ const ROUTE_META = {
   }
 };
 
-export default function Layout({ children, credits }) {
+export default function Layout({ children, credits, pageTitle }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
     const meta = ROUTE_META[pathname] || ROUTE_META['/'];
-    document.title = meta.title;
+    document.title = pageTitle || meta.title;
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) descEl.setAttribute('content', meta.description);
     const canonicalEl = document.querySelector('link[rel="canonical"]');
@@ -62,7 +62,7 @@ export default function Layout({ children, credits }) {
         `https://vhs-website.navalo.workers.dev${pathname === '/' ? '/' : pathname}`
       );
     }
-  }, [pathname]);
+  }, [pathname, pageTitle]);
 
   useEffect(() => {
     setMenuOpen(false);

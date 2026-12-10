@@ -124,7 +124,13 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
+                      {(item.content || '').trim() ? (
+                        <Link className="ledger-link" to={`/article/${item.id}`}>
+                          {item.title} (पूरा आलेख पढ़ें)
+                        </Link>
+                      ) : (
+                        <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -181,7 +187,13 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
+                      {(item.content || '').trim() ? (
+                        <Link className="ledger-link" to={`/article/${item.id}`}>
+                          {item.article} (पूरा आलेख पढ़ें)
+                        </Link>
+                      ) : (
+                        <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -398,6 +410,11 @@ export default function PublicationsPage() {
                 गूगल समूह से जुड़ें / पढ़ें (Open Google Group)
               </a>
             )}
+            {newsletters.subscribeEmail && (
+              <a className="btn" href={`mailto:${newsletters.subscribeEmail}`}>
+                ईमेल से सदस्यता लें
+              </a>
+            )}
             <Link className="btn" to="/newsletters">सभी न्यूज़लेटर अंक देखें</Link>
           </div>
 
@@ -412,21 +429,30 @@ export default function PublicationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {(newsletters.issues || []).slice(0, 3).map((item) => (
-                  <tr key={item.id}>
-                    <td className="num">{item.issueNumber}</td>
-                    <td className="num">{item.date}</td>
-                    <td>
-                      <strong>{item.topic}</strong>
-                      {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
-                    </td>
-                    <td>
-                      <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
-                        अंक पढ़ें
-                      </SmartLink>
-                    </td>
-                  </tr>
-                ))}
+                {(newsletters.issues || []).slice(0, 3).map((item) => {
+                  const hasFullContent = Boolean((item.content || '').trim());
+                  return (
+                    <tr key={item.id}>
+                      <td className="num">{item.issueNumber}</td>
+                      <td className="num">{item.date}</td>
+                      <td>
+                        <strong>{item.topic}</strong>
+                        {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
+                      </td>
+                      <td>
+                        {hasFullContent ? (
+                          <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                            पूरा आलेख पढ़ें
+                          </Link>
+                        ) : (
+                          <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                            समूह में देखें
+                          </SmartLink>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
