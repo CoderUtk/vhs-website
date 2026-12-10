@@ -1,12 +1,17 @@
-import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import YouTubeIcon from '../components/YouTubeIcon';
+import VideoGallerySection from '../components/VideoGallerySection';
 import AccordionGallery from '../components/reactbits/AccordionGallery';
 import Masonry from '../components/reactbits/Masonry';
+import Folder from '../components/reactbits/Folder';
 import galleryData from '../data/gallery.json';
 
 export default function GalleryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [cuttingCategory, setCuttingCategory] = useState('सभी');
+
   const categories = useMemo(() => {
     const set = new Set(galleryData.photos.map((p) => p.category));
     return ['सभी', ...Array.from(set)];
@@ -19,6 +24,19 @@ export default function GalleryPage() {
     if (cat === 'सभी') setSearchParams({}, { replace: true });
     else setSearchParams({ category: cat }, { replace: true });
   };
+
+  const cuttingCategories = useMemo(
+    () => ['सभी', ...Array.from(new Set(galleryData.pressCuttings.map((c) => c.category)))],
+    []
+  );
+
+  const filteredCuttings = useMemo(
+    () =>
+      cuttingCategory === 'सभी'
+        ? galleryData.pressCuttings
+        : galleryData.pressCuttings.filter((c) => c.category === cuttingCategory),
+    [cuttingCategory]
+  );
 
   const filteredPhotos = useMemo(
     () =>
@@ -41,13 +59,13 @@ export default function GalleryPage() {
     height: p.height,
     title: p.title,
     alt: p.title,
-    description: p.caption
+    description: `${p.occasion} (${p.date}, ${p.location})`
   }));
 
   const credits = (
     <>
       Photographs:{' '}
-      <a href="https://commons.wikimedia.org/wiki/File:Tianjin_Grand_Theater_Concert_Hall.jpg">北京驱动文化传媒有限公司</a> (CC BY-SA 3.0),{' '}
+      <a href="https://commons.wikimedia.org/wiki/File:%E0%A4%B5%E0%A5%88%E0%A4%B6%E0%A5%8D%E0%A4%B5%E0%A4%BF%E0%A4%95_%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%A8_2014_-_%E0%A4%B8%E0%A4%AD%E0%A4%BE%E0%A4%97%E0%A4%BE%E0%A4%B0.jpg">वैश्विक हिंदी सम्मेलन</a> (CC BY-SA 4.0),{' '}
       <a href="https://commons.wikimedia.org/wiki/File:13-11-02-olb-by-RalfR-03.jpg">Ralf Roletschek</a> (CC BY 3.0),{' '}
       <a href="https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg">Petar Milošević</a> (CC BY-SA 4.0),{' '}
       <a href="https://commons.wikimedia.org/wiki/File:Wood_Type_close-up.jpg">Adam Lusch</a> (CC BY-SA 2.0),{' '}
@@ -61,17 +79,104 @@ export default function GalleryPage() {
       <section className="hero hero--banner" aria-labelledby="gallery-title">
         <div className="container">
           <div className="hero-copy">
-            <h1 id="gallery-title">फोटो गैलरी (Photo Gallery)</h1>
-            <p className="lead">साहित्यिक संगोष्ठी, ग्रंथागार और मुद्रण धरोहर के छायाचित्र। किसी भी चित्र पर क्लिक कर के बड़ा दृश्य (Lightbox) खोलें।</p>
+            <h1 id="gallery-title">
+              अभिलेखागार{' '}
+              <span className="head-en" lang="en" translate="no">
+                Archives, Press Cuttings, Photo &amp; Video Gallery
+              </span>
+            </h1>
+            <p className="lead">प्रेस कतरन, चित्र दीर्घा तथा वीडियो दीर्घा (वैश्विक हिंदी सम्मेलन यूट्यूब चैनल सहित) का व्यवस्थित संग्रह।</p>
+            <div className="hero-actions">
+              <a className="btn btn--primary" href="#press-cuttings">प्रेस कतरन</a>
+              <a className="btn" href="#photo-gallery">चित्र दीर्घा</a>
+              <a className="btn" href="#video-gallery">वीडियो दीर्घा</a>
+              <Link className="btn" to="/videos">
+                <YouTubeIcon size={20} />
+                <span>यूट्यूब वीडियो पृष्ठ</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="highlight-gallery-title">
+      <section className="section--roomy" id="press-cuttings" aria-labelledby="cuttings-title">
+        <div className="container split">
+          <div className="split-copy">
+            <h2 id="cuttings-title">
+              प्रेस कतरन{' '}
+              <span className="head-en" lang="en" translate="no">
+                Newspaper &amp; Magazine Press Cuttings
+              </span>
+            </h2>
+            <p className="lead">समाचार पत्रों और पत्रिकाओं में प्रकाशित समाचार एवं आलेखों का श्रेणीवार संकलन।</p>
+
+            <div className="seg" role="tablist" aria-label="प्रेस कतरन श्रेणियां">
+              {cuttingCategories.map((cat) => (
+                <button
+                  key={cat}
+                  className="tab"
+                  role="tab"
+                  type="button"
+                  aria-selected={cuttingCategory === cat}
+                  onClick={() => setCuttingCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="table-wrap">
+              <table className="ledger-table">
+                <thead>
+                  <tr>
+                    <th>श्रेणी</th>
+                    <th>समाचार /आलेख</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCuttings.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.category}</td>
+                      <td>
+                        <Link className="ledger-link" to={item.link}>{item.headline}</Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="split-media">
+            <div className="folder-slot">
+              <Folder
+                mode="flap"
+                variant="solid"
+                theme="light"
+                color="#6e563d"
+                label="प्रेस कतरन"
+                size={1}
+                intro={false}
+                draggable={false}
+                items={galleryData.cuttingFolders}
+              />
+              <span className="folder__caption">पत्र-पत्रिका कतरन अभिलेखागार</span>
+              <span className="folder__meta">क्लिक कर के कतरन सूची देखें</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section--roomy band--paper" id="photo-gallery" aria-labelledby="gallery-grid-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="highlight-gallery-title">प्रमुख छायाचित्र झलक</h2>
-            <p className="lead">चित्रों पर कर्सर ले जाकर या क्लिक कर के विस्तृत पैनल खोलें।</p>
+            <h2 id="gallery-grid-title">
+              चित्र दीर्घा{' '}
+              <span className="head-en" lang="en" translate="no">
+                Conference Photo Archive
+              </span>
+            </h2>
+            <p className="lead">अवसर, दिनांक, स्थान और शीर्षक सहित छायाचित्र। किसी भी चित्र पर क्लिक कर के बड़ा दृश्य (Lightbox) खोलें।</p>
           </div>
 
           <AccordionGallery
@@ -81,49 +186,71 @@ export default function GalleryPage() {
             accentColor="#2b45a8"
             overlayColor="#2a1f18"
             textColor="#f5efe6"
-            height={400}
+            height={380}
             gap={10}
             radius={2}
             grayscale={false}
           />
+
+          <div id="masonry-grid" style={{ marginTop: 'var(--space-2xl)' }}>
+            <div className="seg" role="tablist" aria-label="चित्र दीर्घा श्रेणियां">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  className="tab"
+                  role="tab"
+                  type="button"
+                  aria-selected={category === cat}
+                  onClick={() => setCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <Masonry
+              className="vhs-masonry"
+              items={masonryItems}
+              columns="auto"
+              columnWidth={340}
+              gap={24}
+              radius={2}
+              hoverEffect="lift"
+              captions="always"
+              lightbox={true}
+              draggable={false}
+              revealOnScroll={false}
+            />
+          </div>
+
+          <div className="table-wrap" style={{ marginTop: 'var(--space-2xl)' }}>
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>अवसर</th>
+                  <th>दिनांक</th>
+                  <th>स्थान</th>
+                  <th>शीर्षक</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredPhotos.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.occasion}</td>
+                    <td className="num">{p.date}</td>
+                    <td>{p.location}</td>
+                    <td>{p.title}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <section className="section--roomy band--paper" id="masonry-grid" aria-labelledby="gallery-grid-title">
+      <section className="section--deep" id="video-gallery" aria-labelledby="video-title">
         <div className="container">
-          <div className="section-head">
-            <h2 id="gallery-grid-title">आयोजन एवं सांस्कृतिक छायाचित्र</h2>
-            <p className="lead">श्रेणी चुनें तथा किसी भी चित्र पर क्लिक कर के लाइटबॉक्स दृश्य देखें।</p>
-          </div>
-
-          <div className="seg" role="tablist" aria-label="गैलरी श्रेणियां">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                className="tab"
-                role="tab"
-                type="button"
-                aria-selected={category === cat}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <Masonry
-            className="vhs-masonry"
-            items={masonryItems}
-            columns="auto"
-            columnWidth={340}
-            gap={24}
-            radius={2}
-            hoverEffect="lift"
-            captions="always"
-            lightbox={true}
-            draggable={false}
-            revealOnScroll={false}
-          />
+          <VideoGallerySection defaultShowAll={false} showHeading={true} />
         </div>
       </section>
     </Layout>

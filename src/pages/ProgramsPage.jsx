@@ -32,7 +32,12 @@ export default function ProgramsPage() {
       <section className="hero hero--banner" aria-labelledby="programs-page-title">
         <div className="container">
           <div className="hero-copy">
-            <h1 id="programs-page-title">भाषा कार्यक्रम (Language Programs)</h1>
+            <h1 id="programs-page-title">
+              भाषा कार्यक्रम{' '}
+              <span className="head-en" lang="en" translate="no">
+                Language Conferences &amp; Initiatives
+              </span>
+            </h1>
             <p className="lead">वैश्विक हिंदी सम्मेलन कार्यक्रम और भारतीय भाषाओं के नए कार्यक्रमों की संपूर्ण रूपरेखा।</p>
             <div className="hero-actions">
               <a className="btn btn--primary" href="#vhs">वैश्विक हिंदी सम्मेलन कार्यक्रम</a>
@@ -45,7 +50,12 @@ export default function ProgramsPage() {
       <section className="section--roomy" id="vhs" aria-labelledby="vhs-prog-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="vhs-prog-title">वैश्विक हिंदी सम्मेलन कार्यक्रम</h2>
+            <h2 id="vhs-prog-title">
+              वैश्विक हिंदी सम्मेलन कार्यक्रम{' '}
+              <span className="head-en" lang="en" translate="no">
+                Vaishwik Hindi Sammelan Conferences (2012 to 2020)
+              </span>
+            </h2>
             <p className="lead">Vaishwik Hindi Sammelan Program के अंतर्गत आयोजित होने वाले प्रमुख सत्र एवं संगोष्ठियां।</p>
           </div>
 
@@ -68,14 +78,16 @@ export default function ProgramsPage() {
             <table className="ledger-table">
               <thead>
                 <tr>
-                  <th>कार्यक्रम श्रेणी</th>
+                  <th>तिथि व स्थान</th>
+                  <th>कार्यक्रम</th>
                   <th>विषय एवं उद्देश्य</th>
-                  <th>सहभागिता स्वरूप</th>
+                  <th>सहभागिता व सम्मान</th>
                 </tr>
               </thead>
               <tbody>
                 {vhsList.map((row) => (
                   <tr key={row.id}>
+                    <td>{row.category}</td>
                     <td>{row.title}</td>
                     <td>{row.description}</td>
                     <td>{row.participants}</td>
@@ -83,7 +95,7 @@ export default function ProgramsPage() {
                 ))}
                 {!vhsList.length && (
                   <tr>
-                    <td colSpan={3}>कोई मेल खाने वाला सम्मेलन कार्यक्रम नहीं मिला।</td>
+                    <td colSpan={4}>कोई मेल खाने वाला सम्मेलन कार्यक्रम नहीं मिला।</td>
                   </tr>
                 )}
               </tbody>
@@ -95,7 +107,12 @@ export default function ProgramsPage() {
       <section className="section band--paper fibre" id="indian-languages" aria-labelledby="indian-prog-title">
         <div className="container split">
           <div className="split-copy">
-            <h2 id="indian-prog-title">भारतीय भाषाओं के नए कार्यक्रम</h2>
+            <h2 id="indian-prog-title">
+              भारतीय भाषाओं के नए कार्यक्रम{' '}
+              <span className="head-en" lang="en" translate="no">
+                Indian Languages Digital &amp; Script Initiatives
+              </span>
+            </h2>
             <p className="lead">Indian Languages Other Programs के तहत बहुभाषी साहित्य, अनुवाद और क्षेत्रीय भाषा संरक्षण पहल।</p>
             <ul className="ledger">
               {indList.map((prog) => (

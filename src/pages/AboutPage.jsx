@@ -15,8 +15,21 @@ export default function AboutPage() {
       <section className="hero hero--banner" aria-labelledby="about-title">
         <div className="container">
           <div className="hero-copy">
-            <h1 id="about-title">हमारे बारे में (About Us)</h1>
-            <p className="lead">वैश्विक हिंदी सम्मेलन हिंदी और समस्त भारतीय भाषाओं के सांस्कृतिक, शैक्षिक और व्यावहारिक सशक्तीकरण के लिए समर्पित संगठन है।</p>
+            <h1 id="about-title">
+              हमारे बारे में{' '}
+              <span className="head-en" lang="en" translate="no">
+                About Vaishwik Hindi Sammelan
+              </span>
+            </h1>
+            <p className="lead">{site.heroLead}</p>
+            <p className="muted">{site.about.founded}</p>
+            <div className="hero-actions">
+              <a className="btn btn--primary" href="#committee">कार्य-समिति एवं पदाधिकारी</a>
+              <a className="btn" href="#kamini-tribute">डॉ. कामिनी स्मृति सम्मान</a>
+              <a className="btn" href={site.wikipediaUrl} target="_blank" rel="noopener noreferrer">
+                विकिपीडिया पृष्ठ देखें
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -24,52 +37,134 @@ export default function AboutPage() {
       <section className="section band--paper fibre" aria-labelledby="mission-title">
         <div className="container">
           <h2 className="visually-hidden" id="mission-title">हमारा संकल्प</h2>
-          <p className="statement">मातृभाषा के सम्मान बिना सांस्कृतिक स्वाभिमान अधूरा रहता है; हिंदी और भारतीय भाषाओं का सह-अस्तित्व ही हमारी साझा शक्ति है।</p>
+          <p className="statement">विदेशी भाषा के बंधन से मुक्त होकर जनभाषा और भारतीय भाषाओं के माध्यम से ही ज्ञान-विज्ञान, शिक्षा, रोजगार व संस्कृति का विकास संभव है।</p>
+          <p className="caption" style={{ marginTop: 'var(--space-lg)' }}>{site.about.community}</p>
         </div>
       </section>
 
       <section className="section--roomy" aria-labelledby="pillars-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="pillars-title">संगठन के चार प्रमुख आधार</h2>
-            <p className="lead">सांस्कृतिक धरोहर और आधुनिक संवाद के बीच सेतु बनाने वाले मुख्य कार्यक्षेत्र।</p>
+            <h2 id="pillars-title">
+              संगठन के चार प्रमुख आधार{' '}
+              <span className="head-en" lang="en" translate="no">
+                Four Foundational Pillars
+              </span>
+            </h2>
+            <p className="lead">सांस्कृतिक धरोहर, ई-गवर्नेंस और आधुनिक संवाद के बीच सेतु बनाने वाले मुख्य कार्यक्षेत्र।</p>
           </div>
 
           <ul className="ledger">
             <li className="ledger-row">
               <span className="ledger-index">आधार 01</span>
-              <span className="ledger-title">हिंदी का वैश्विक संवाद</span>
-              <span className="ledger-desc">देश तथा विदेश में हिंदी शिक्षण, संगोष्ठी और साहित्यिक आदान-प्रदान का विस्तार।</span>
+              <span className="ledger-title">हिंदी व राजभाषाओं का प्रसार</span>
+              <span className="ledger-desc">जनतांत्रिक मूल्यों के अनुरूप सरकारी व गैर-सरकारी सूचनाएं, सुविधाएं और सेवाएं जनभाषा में उपलब्ध कराना।</span>
               <Link className="ledger-link" to="/karyakram#vhs">सम्मेलन कार्यक्रम</Link>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">आधार 02</span>
-              <span className="ledger-title">भारतीय भाषाओं का समन्वय</span>
-              <span className="ledger-desc">सभी भारतीय भाषाओं और बोलियों के बीच अनुवाद, शोध और संयुक्त कार्यक्रम।</span>
+              <span className="ledger-title">डिजिटल एवं भाषा प्रौद्योगिकी</span>
+              <span className="ledger-desc">ई-गवर्नेंस, डिजिटल-इंडिया, कंप्यूटर व मोबाइल पर देवनागरी व भारतीय लिपियों में कार्य का प्रशिक्षण।</span>
               <Link className="ledger-link" to="/karyakram#indian-languages">भाषा कार्यक्रम</Link>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">आधार 03</span>
-              <span className="ledger-title">साहित्य एवं प्रेस अभिलेख</span>
-              <span className="ledger-desc">पुस्तकों, पत्रिकाओं, भाषा सामग्री तथा पत्र-पत्रिका कतरनों का व्यवस्थित संरक्षण।</span>
+              <span className="ledger-title">वैश्विक ई-संगोष्ठी एवं साहित्य</span>
+              <span className="ledger-desc">गूगल समूह और सोशल मीडिया पर हजारों प्रतिभागियों के साथ विमर्श, पुस्तकों तथा पत्रिकाओं का समन्वय।</span>
               <Link className="ledger-link" to="/prakashan">प्रकाशन देखें</Link>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">आधार 04</span>
-              <span className="ledger-title">भाषा रक्षकों का सम्मान</span>
-              <span className="ledger-desc">प्रहरी, सेनानी, विश्वदूत, भाषा सेवी और हिंदी के द्वीपों का परिचय एवं सम्मान।</span>
+              <span className="ledger-title">भाषा रक्षकों का परिचय एवं सम्मान</span>
+              <span className="ledger-desc">भारत भाषा प्रहरी, भाषा सेनानी, विश्वदूत, भाषा सेवी और प्रवासी हिंदी केंद्रों का सम्मान।</span>
               <Link className="ledger-link" to="/bhasha-rakshak">रक्षक सूची</Link>
             </li>
           </ul>
         </div>
       </section>
 
+      <section className="section band--paper" id="committee" aria-labelledby="committee-title">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="committee-title">
+              कार्य-समिति एवं पदाधिकारी{' '}
+              <span className="head-en" lang="en" translate="no">
+                Executive Committee &amp; Leadership
+              </span>
+            </h2>
+            <p className="lead">वैश्विक हिंदी सम्मेलन का संचालन करने वाली केंद्रीय कार्य-समिति एवं मार्गदर्शक मंडल।</p>
+          </div>
+
+          <div className="table-wrap">
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>पद</th>
+                  <th>नाम एवं विवरण</th>
+                </tr>
+              </thead>
+              <tbody>
+                {site.about.executiveCommittee.map((member) => (
+                  <tr key={member.role}>
+                    <td>{member.role}</td>
+                    <td>{member.name}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="ledger" style={{ marginTop: 'var(--space-2xl)' }}>
+            <li className="ledger-row">
+              <span className="ledger-index">मंडल 01</span>
+              <span className="ledger-title">मार्गदर्शक मंडल</span>
+              <span className="ledger-desc">{site.about.mentors}</span>
+            </li>
+            <li className="ledger-row">
+              <span className="ledger-index">मंडल 02</span>
+              <span className="ledger-title">सलाहकार मंडल</span>
+              <span className="ledger-desc">{site.about.advisors}</span>
+            </li>
+            <li className="ledger-row">
+              <span className="ledger-index">मंडल 03</span>
+              <span className="ledger-title">वैश्विक समन्वयक</span>
+              <span className="ledger-desc">{site.about.globalCoordinators}</span>
+            </li>
+            <li className="ledger-row">
+              <span className="ledger-index">मंडल 04</span>
+              <span className="ledger-title">राष्ट्रीय समन्वयक</span>
+              <span className="ledger-desc">{site.about.nationalCoordinators}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="section--roomy" id="kamini-tribute" aria-labelledby="kamini-title">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="kamini-title">
+              {site.about.kaminiTribute.title}{' '}
+              <span className="head-en" lang="en" translate="no">
+                Dr. Kamini Memorial Global Hindi Service Award
+              </span>
+            </h2>
+            <p className="lead">संस्था की सह-संस्थापिका एवं व्यवस्था-प्रभारी डॉ. श्रीमती कामिनी गुप्ता की स्मृति में स्थापित सम्मान।</p>
+          </div>
+          <p>{site.about.kaminiTribute.body}</p>
+        </div>
+      </section>
+
       <section className="section band--paper" aria-labelledby="contact-title">
         <div className="container split">
           <div className="split-copy">
-            <h2 id="contact-title">संगठन संपर्क विवरण</h2>
-            <p className="lead">वैश्विक हिंदी सम्मेलन कार्यालय से संवाद, कार्यक्रम सहभागिता तथा प्रकाशन प्राप्ति के लिए विवरण।</p>
-            <p>मुख्यालय पता: <span className="fill" data-fill="address">{site.contact.address}</span></p>
+            <h2 id="contact-title">
+              संगठन संपर्क विवरण{' '}
+              <span className="head-en" lang="en" translate="no">
+                Organization Contact Details
+              </span>
+            </h2>
+            <p className="lead">देश-विदेश के सभी भारतीय-भाषा प्रेमी बिना किसी शुल्क के इस भाषा-संवर्धन प्रयास से जुड़ सकते हैं।</p>
+            <p>पंजीकृत कार्यक्षेत्र: {site.contact.address}</p>
             <p>संपर्क ईमेल एवं दूरभाष: <span className="fill" data-fill="contact">{site.contact.emailPhone}</span></p>
           </div>
 

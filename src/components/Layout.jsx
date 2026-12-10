@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import YouTubeIcon from './YouTubeIcon';
 import site from '../data/site.json';
 
 const ROUTE_META = {
@@ -17,15 +18,23 @@ const ROUTE_META = {
   },
   '/prakashan': {
     title: 'सामग्री एवं प्रकाशन (Material & Press) | वैश्विक हिंदी सम्मेलन',
-    description: 'नवीनतम भाषा सामग्री, पुस्तक व पत्रिका तथा पत्र-पत्रिका कतरन संग्रह।'
+    description: 'नवीनतम आलेख एवं सामग्री, प्रकाशित आलेख भंडार तथा पुस्तकालय संग्रह।'
   },
   '/bhasha-rakshak': {
     title: 'भारतीय भाषा रक्षक (Bhartiya Bhasha Rakshak) | वैश्विक हिंदी सम्मेलन',
-    description: 'भारत भाषा प्रहरी, भारतीय भाषा सेनानी, हिंदी के विश्वदूत, भाषा सेवी, सम्मान प्राप्तकर्ता तथा हिंदी के द्वीप।'
+    description: 'भारत भाषा प्रहरी, भारतीय भाषा सेनानी, हिंदी के विश्वदूत, भाषा सेवी, सम्मान प्राप्तकर्ता, हिंदी के द्वीप एवं परिचय।'
   },
   '/gallery': {
-    title: 'फोटो गैलरी (Photo Gallery) | वैश्विक हिंदी सम्मेलन',
-    description: 'वैश्विक हिंदी सम्मेलन के आयोजनों, ग्रंथागार और सांस्कृतिक कार्यक्रमों की फोटो गैलरी।'
+    title: 'अभिलेखागार (Archives & Gallery) | वैश्विक हिंदी सम्मेलन',
+    description: 'प्रेस कतरन, चित्र दीर्घा तथा वीडियो दीर्घा (यूट्यूब चैनल सहित)।'
+  },
+  '/abhilekhagar': {
+    title: 'अभिलेखागार (Archives & Gallery) | वैश्विक हिंदी सम्मेलन',
+    description: 'प्रेस कतरन, चित्र दीर्घा तथा वीडियो दीर्घा (यूट्यूब चैनल सहित)।'
+  },
+  '/videos': {
+    title: 'यूट्यूब वीडियो दीर्घा (YouTube Videos) | वैश्विक हिंदी सम्मेलन',
+    description: 'वैश्विक हिंदी सम्मेलन के आधिकारिक यूट्यूब चैनल के सभी एम्बेडेड वीडियो सत्र एवं संगोष्ठी अभिलेख।'
   }
 };
 
@@ -61,6 +70,39 @@ export default function Layout({ children, credits }) {
 
   return (
     <>
+      <div className="hindi-watermark" aria-hidden="true">
+        <svg className="hindi-watermark-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="devanagari-bg" width="520" height="360" patternUnits="userSpaceOnUse">
+              <text x="24" y="68" fontSize="42" fontWeight="600" fill="currentColor" opacity="0.85">
+                अ आ इ ई उ ऊ ए ऐ ओ औ
+              </text>
+              <text x="48" y="148" fontSize="34" fontWeight="500" fill="currentColor" opacity="0.7">
+                क ख ग घ च छ ज झ ट ठ ड ढ ण
+              </text>
+              <text x="16" y="228" fontSize="36" fontWeight="500" fill="currentColor" opacity="0.65">
+                त थ द ध न प फ ब भ म य र ल व
+              </text>
+              <text x="72" y="308" fontSize="44" fontWeight="600" fill="currentColor" opacity="0.8">
+                श ष स ह क्ष त्र ज्ञ हिंदी ॥
+              </text>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#devanagari-bg)" />
+          <text
+            x="94%"
+            y="88%"
+            textAnchor="end"
+            fontSize="220"
+            fontWeight="700"
+            fill="currentColor"
+            opacity="0.45"
+          >
+            हिंदी
+          </text>
+        </svg>
+      </div>
+
       <a className="skip-link" href="#main-content">
         मुख्य सामग्री पर जाएं
       </a>
@@ -68,7 +110,7 @@ export default function Layout({ children, credits }) {
       <header className="site-header">
         <div className="container nav-bar">
           <Link className="brand" to="/" aria-label="वैश्विक हिंदी सम्मेलन मुख्य पृष्ठ">
-            <span className="brand-mark" data-slot="logo" data-alt="वैश्विक हिंदी सम्मेलन का प्रतीक चिह्न">
+            <span className="brand-mark brand-mark--animated keep-motion" data-slot="logo" data-alt="वैश्विक हिंदी सम्मेलन का प्रतीक चिह्न">
               <img
                 src="/logo/Latest%20LOGO%20-%20small.jpg"
                 width="108"
@@ -101,10 +143,27 @@ export default function Layout({ children, credits }) {
                     end={item.to === '/'}
                     className={({ isActive }) => (isActive ? 'is-active' : undefined)}
                   >
-                    {item.label}
+                    <span className="nav-label">
+                      <span>{item.label}</span>
+                      {item.labelEn && (
+                        <span className="nav-label-en" lang="en" translate="no">{item.labelEn}</span>
+                      )}
+                    </span>
                   </NavLink>
                 </li>
               ))}
+              <li>
+                <NavLink
+                  to="/videos"
+                  className={({ isActive }) => `nav-yt-link${isActive ? ' is-active' : ''}`}
+                >
+                  <YouTubeIcon size={20} />
+                  <span className="nav-label">
+                    <span>यूट्यूब</span>
+                    <span className="nav-label-en" lang="en" translate="no">YouTube</span>
+                  </span>
+                </NavLink>
+              </li>
             </ul>
           </nav>
         </div>
@@ -135,11 +194,25 @@ export default function Layout({ children, credits }) {
               <li><Link to="/about">हमारे बारे में (About Us)</Link></li>
               <li><Link to="/karyakram#vhs">वैश्विक हिंदी सम्मेलन कार्यक्रम</Link></li>
               <li><Link to="/karyakram#indian-languages">भारतीय भाषाओं के नए कार्यक्रम</Link></li>
-              <li><Link to="/prakashan#samagri">नवीनतम भाषा सामग्री</Link></li>
-              <li><Link to="/prakashan#books">नवीनतम पुस्तक/पत्रिका</Link></li>
-              <li><Link to="/prakashan#cuttings">पत्र-पत्रिका कतरन</Link></li>
-              <li><Link to="/bhasha-rakshak">भारतीय भाषा रक्षक</Link></li>
-              <li><Link to="/gallery">फोटो गैलरी (Photo Gallery)</Link></li>
+              <li><Link to="/prakashan#samagri">नवीनतम आलेख एवं सामग्री</Link></li>
+              <li><Link to="/prakashan#bhandar">प्रकाशित आलेख भंडार</Link></li>
+              <li><Link to="/prakashan#books">पुस्तकालय</Link></li>
+              <li><Link to="/bhasha-rakshak#parichay">भारत भाषा रक्षक परिचय</Link></li>
+              <li><Link to="/gallery#press-cuttings">अभिलेखागार: प्रेस कतरन</Link></li>
+              <li><Link to="/gallery#photo-gallery">अभिलेखागार: चित्र दीर्घा</Link></li>
+              <li><Link to="/gallery#video-gallery">अभिलेखागार: वीडियो दीर्घा</Link></li>
+              <li>
+                <Link className="footer-yt-link" to="/videos">
+                  <YouTubeIcon size={18} />
+                  <span>यूट्यूब वीडियो दीर्घा</span>
+                </Link>
+              </li>
+              <li>
+                <a className="footer-yt-link" href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
+                  <YouTubeIcon size={18} />
+                  <span>यूट्यूब चैनल ({site.youtubeHandle})</span>
+                </a>
+              </li>
             </ul>
           </div>
 

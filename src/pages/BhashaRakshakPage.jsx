@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import rakshakData from '../data/rakshak.json';
@@ -9,6 +9,7 @@ export default function BhashaRakshakPage() {
   const navigate = useNavigate();
   const tabRefs = useRef([]);
   const [activeId, setActiveId] = useState(rakshakData.divisions[0].id);
+  const [profileCategory, setProfileCategory] = useState('सभी');
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -40,6 +41,16 @@ export default function BhashaRakshakPage() {
     rakshakData.divisions.find((d) => d.id === activeId) || rakshakData.divisions[0];
 
   const q = query.trim().toLowerCase();
+  const filteredProfiles = rakshakData.profiles.filter((p) => {
+    const matchesCat = profileCategory === 'सभी' || p.category === profileCategory;
+    const matchesQuery =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      p.articleTitle.toLowerCase().includes(q);
+    return matchesCat && matchesQuery;
+  });
+
   const filteredDivisions = !q
     ? rakshakData.divisions
     : rakshakData.divisions.filter(
@@ -62,7 +73,12 @@ export default function BhashaRakshakPage() {
       <section className="hero hero--banner" aria-labelledby="rakshak-title">
         <div className="container">
           <div className="hero-copy">
-            <h1 id="rakshak-title">भारतीय भाषा रक्षक (Bhartiya Bhasha Rakshak)</h1>
+            <h1 id="rakshak-title">
+              भारतीय भाषा रक्षक{' '}
+              <span className="head-en" lang="en" translate="no">
+                Bhartiya Bhasha Rakshak (Guardians of Indian Languages)
+              </span>
+            </h1>
             <p className="lead">भारत और विश्व भर में हिंदी तथा भारतीय भाषाओं की रक्षा, सेवा व प्रसार करने वाले छह प्रमुख सम्मान एवं परिचय प्रभाग।</p>
           </div>
         </div>
@@ -71,7 +87,12 @@ export default function BhashaRakshakPage() {
       <section className="section--roomy" aria-labelledby="rakshak-dir-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="rakshak-dir-title">रक्षक श्रेणियां एवं परिचय निर्देशिका</h2>
+            <h2 id="rakshak-dir-title">
+              रक्षक श्रेणियां एवं परिचय निर्देशिका{' '}
+              <span className="head-en" lang="en" translate="no">
+                Six Honor Divisions &amp; Overview
+              </span>
+            </h2>
             <p className="lead">नीचे दिए गए छह प्रभागों में से श्रेणी चुनकर संबंधित भूमिका और विवरण देखें।</p>
           </div>
 
@@ -106,7 +127,10 @@ export default function BhashaRakshakPage() {
             <div className="split" id={activeDivision.id} role="tabpanel" aria-labelledby={`tab-${activeDivision.id}`}>
               <div className="split-copy">
                 <h3>
-                  {Number(activeDivision.number)}. {activeDivision.title} (<span translate="no">{activeDivision.titleEn}</span>)
+                  {Number(activeDivision.number)}. {activeDivision.title}{' '}
+                  <span className="head-en" lang="en" translate="no">
+                    {activeDivision.titleEn}
+                  </span>
                 </h3>
                 <p className="lead">{activeDivision.summary}</p>
                 <p>मुख्य भूमिका: {activeDivision.role}</p>
@@ -133,11 +157,16 @@ export default function BhashaRakshakPage() {
         </div>
       </section>
 
-      <section className="section band--paper" aria-labelledby="all-six-title">
+      <section className="section band--paper fibre" id="parichay" aria-labelledby="parichay-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="all-six-title">छहों प्रभागों की समग्र तालिका</h2>
-            <p className="lead">सभी श्रेणियों की संरचना एवं खोज सुविधा एक दृष्टि में।</p>
+            <h2 id="parichay-title">
+              भारत भाषा रक्षक परिचय{' '}
+              <span className="head-en" lang="en" translate="no">
+                Honoree Profiles &amp; Biographical Directory
+              </span>
+            </h2>
+            <p className="lead">नाम, श्रेणी, चित्र तथा परिचय आलेख के लिंक सहित भाषा रक्षक सूची।</p>
           </div>
 
           <div className="search-row">
@@ -148,11 +177,79 @@ export default function BhashaRakshakPage() {
               type="search"
               autoComplete="off"
               enterKeyHint="search"
-              aria-label="भाषा रक्षक श्रेणी खोजें"
-              placeholder="रक्षक श्रेणी खोजें (जैसे: प्रहरी, सेनानी, विश्वदूत)…"
+              aria-label="भारत भाषा रक्षक खोजें"
+              placeholder="नाम या श्रेणी खोजें (जैसे: प्रहरी, सेनानी, विश्वदूत)…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
+          </div>
+
+          <div className="seg" role="tablist" aria-label="परिचय श्रेणी फ़िल्टर">
+            {['सभी', ...rakshakData.divisions.map((d) => d.title)].map((cat) => (
+              <button
+                key={cat}
+                className="tab"
+                role="tab"
+                type="button"
+                aria-selected={profileCategory === cat}
+                onClick={() => setProfileCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="table-wrap">
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>चित्र</th>
+                  <th>नाम</th>
+                  <th>श्रेणी</th>
+                  <th>परिचय आलेख का लिंक</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProfiles.map((profile) => (
+                  <tr key={profile.id}>
+                    <td>
+                      <img
+                        className="rakshak-thumb"
+                        src={profile.image}
+                        width="44"
+                        height="44"
+                        alt={`${profile.name} चित्र`}
+                        loading="lazy"
+                      />
+                    </td>
+                    <td>{profile.name}</td>
+                    <td>{profile.category}</td>
+                    <td>
+                      <Link className="ledger-link" to={profile.articleLink}>{profile.articleTitle}</Link>
+                    </td>
+                  </tr>
+                ))}
+                {!filteredProfiles.length && (
+                  <tr>
+                    <td colSpan={4}>कोई मेल खाने वाली परिचय प्रविष्टि नहीं मिली।</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="all-six-title">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="all-six-title">
+              छहों प्रभागों की समग्र तालिका{' '}
+              <span className="head-en" lang="en" translate="no">
+                Summary Ledger of All Six Divisions
+              </span>
+            </h2>
+            <p className="lead">सभी श्रेणियों की संरचना एक दृष्टि में।</p>
           </div>
 
           <div className="table-wrap">
@@ -187,11 +284,6 @@ export default function BhashaRakshakPage() {
                     </td>
                   </tr>
                 ))}
-                {!filteredDivisions.length && (
-                  <tr>
-                    <td colSpan={5}>कोई मेल खाने वाली श्रेणी नहीं मिली।</td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>

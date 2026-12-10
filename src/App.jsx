@@ -7,6 +7,7 @@ const ProgramsPage = lazy(() => import('./pages/ProgramsPage'));
 const PublicationsPage = lazy(() => import('./pages/PublicationsPage'));
 const BhashaRakshakPage = lazy(() => import('./pages/BhashaRakshakPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const VideosPage = lazy(() => import('./pages/VideosPage'));
 
 export default function App() {
   return (
@@ -25,6 +26,8 @@ export default function App() {
           <Route path="/bhasha-rakshak.html" element={<Navigate to="/bhasha-rakshak" replace />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/gallery.html" element={<Navigate to="/gallery" replace />} />
+          <Route path="/abhilekhagar" element={<Navigate to="/gallery" replace />} />
+          <Route path="/videos" element={<VideosPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

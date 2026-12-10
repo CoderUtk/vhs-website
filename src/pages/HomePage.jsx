@@ -1,12 +1,14 @@
 import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import YouTubeIcon from '../components/YouTubeIcon';
 import AnimatedList from '../components/reactbits/AnimatedList';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import FadeContent from '../components/reactbits/FadeContent';
 import site from '../data/site.json';
 import newsData from '../data/news.json';
 import programsData from '../data/programs.json';
+import galleryData from '../data/gallery.json';
 
 export default function HomePage() {
   const [programTab, setProgramTab] = useState('vhs');
@@ -24,7 +26,7 @@ export default function HomePage() {
   const credits = (
     <>
       Photographs:{' '}
-      <a href="https://commons.wikimedia.org/wiki/File:13-11-02-olb-by-RalfR-03.jpg">Ralf Roletschek</a> (CC BY 3.0),{' '}
+      <a href="https://commons.wikimedia.org/wiki/File:%E0%A4%B5%E0%A5%88%E0%A4%B6%E0%A5%8D%E0%A4%B5%E0%A4%BF%E0%A4%95_%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%A8_2014_-_%E0%A4%B8%E0%A4%AD%E0%A4%BE%E0%A4%97%E0%A4%BE%E0%A4%B0.jpg">वैश्विक हिंदी सम्मेलन</a> (CC BY-SA 4.0),{' '}
       <a href="https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg">Petar Milošević</a> (CC BY-SA 4.0),{' '}
       <a href="https://commons.wikimedia.org/wiki/File:Old_Books_01.JPG">Ch. Maderthoner</a> (CC0, Wikimedia Commons)
     </>
@@ -35,7 +37,26 @@ export default function HomePage() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <h1 id="hero-title">{site.heroHeadline}</h1>
+            <div className="hero-logo-crest keep-motion">
+              <div className="hero-logo-emblem">
+                <img
+                  src="/logo/Latest%20LOGO.jpg"
+                  width="84"
+                  height="85"
+                  alt="वैश्विक हिंदी सम्मेलन आधिकारिक प्रतीक चिह्न"
+                />
+              </div>
+              <div className="hero-logo-caption">
+                <span className="hero-logo-tag">आधिकारिक प्रतीक चिह्न</span>
+                <span className="hero-logo-sub">{site.orgName} ({site.orgNameEn})</span>
+              </div>
+            </div>
+            <h1 id="hero-title">
+              {site.heroHeadline}{' '}
+              <span className="head-en" lang="en" translate="no">
+                Vaishwik Hindi Sammelan (Global Hindi Conference)
+              </span>
+            </h1>
             <p className="lead">{site.heroLead}</p>
             <div className="hero-actions">
               <Link className="btn btn--primary" to="/karyakram">भाषा कार्यक्रम देखें</Link>
@@ -62,7 +83,12 @@ export default function HomePage() {
       <section className="section--roomy" aria-labelledby="news-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="news-title">नवीनतम भाषा समाचार</h2>
+            <h2 id="news-title">
+              नवीनतम भाषा समाचार{' '}
+              <span className="head-en" lang="en" translate="no">
+                Latest Language News &amp; Updates
+              </span>
+            </h2>
             <p className="lead">हिंदी, भारतीय भाषाओं और अंतर्राष्ट्रीय संवाद से जुड़ी ताजा सूचनाएं तथा प्रेस विज्ञप्तियां।</p>
           </div>
 
@@ -86,7 +112,12 @@ export default function HomePage() {
       <section className="section band--paper fibre" aria-labelledby="sevi-title">
         <div className="container split">
           <div className="split-copy">
-            <h2 id="sevi-title">{newsData.seviSpotlight.title}</h2>
+            <h2 id="sevi-title">
+              {newsData.seviSpotlight.title}{' '}
+              <span className="head-en" lang="en" translate="no">
+                Indian Language Champions in the News
+              </span>
+            </h2>
             <p className="lead">{newsData.seviSpotlight.lead}</p>
             <p>{newsData.seviSpotlight.body}</p>
             <div>
@@ -113,8 +144,13 @@ export default function HomePage() {
       <section className="section--deep band--pigment" aria-labelledby="programs-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="programs-title">भाषा कार्यक्रम</h2>
-            <p className="lead">वैश्विक हिंदी सम्मेलन कार्यक्रम तथा भारतीय भाषाओं के नए कार्यक्रम (Language Programs)।</p>
+            <h2 id="programs-title">
+              भाषा कार्यक्रम{' '}
+              <span className="head-en" lang="en" translate="no">
+                Conferences &amp; Indian Language Initiatives
+              </span>
+            </h2>
+            <p className="lead">वैश्विक हिंदी सम्मेलन कार्यक्रम तथा भारतीय भाषाओं के नए कार्यक्रम।</p>
           </div>
 
           <div
@@ -184,29 +220,102 @@ export default function HomePage() {
       <section className="section--roomy" aria-labelledby="material-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="material-title">नवीनतम भाषा सामग्री</h2>
+            <h2 id="material-title">
+              नवीनतम भाषा सामग्री{' '}
+              <span className="head-en" lang="en" translate="no">
+                Latest Language Resources &amp; Publications
+              </span>
+            </h2>
             <p className="lead">भाषा शोध, पुस्तकें, पत्रिकाएं तथा समाचार कतरनों का व्यवस्थित पठन संग्रह।</p>
           </div>
 
           <FadeContent duration={0.55} stagger={0.08} threshold={0.1} className="grid-3">
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
-              <h3>नवीनतम भाषा सामग्री</h3>
-              <p>शोध आलेख, शब्दावली कोष, व्याख्यान पाठ और जनसंपर्क के लिए उपयोगी द्विभाषी दस्तावेज।</p>
-              <Link className="ledger-link" to="/prakashan#samagri">सामग्री पढ़ें</Link>
+              <h3>
+                नवीनतम आलेख एवं सामग्री{' '}
+                <span className="head-en" lang="en" translate="no">
+                  Latest Articles &amp; Study Material
+                </span>
+              </h3>
+              <p>विषय, श्रेणी, लेखक तथा प्रकाशित आलेख भंडार का व्यवस्थित संकलन।</p>
+              <Link className="ledger-link" to="/prakashan#samagri">आलेख एवं सामग्री पढ़ें</Link>
             </SpotlightCard>
 
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
-              <h3>नवीनतम पुस्तक/पत्रिका</h3>
-              <p>संगठन द्वारा प्रकाशित स्मारिकाएं, त्रैमासिक पत्रिकाएं और संदर्भ पुस्तकों की सूची।</p>
-              <Link className="ledger-link" to="/prakashan#books">पुस्तक एवं पत्रिका देखें</Link>
+              <h3>
+                पुस्तकालय (पुस्तक, पत्रिका एवं लेख){' '}
+                <span className="head-en" lang="en" translate="no">
+                  Library of Books, Journals &amp; Writings
+                </span>
+              </h3>
+              <p>पुस्तकों, पत्रिकाओं तथा प्रकाशित लेखों का वर्षवार पुस्तकालय संग्रह।</p>
+              <Link className="ledger-link" to="/prakashan#books">पुस्तकालय देखें</Link>
             </SpotlightCard>
 
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
-              <h3>पत्र-पत्रिका कतरन</h3>
-              <p>प्रिंट मीडिया और समाचार पत्रों में प्रकाशित सम्मेलन संबंधी कतरनों का ऐतिहासिक अभिलेख।</p>
-              <Link className="ledger-link" to="/prakashan#cuttings">कतरन संग्रह देखें</Link>
+              <h3>
+                अभिलेखागार एवं यूट्यूब मंच{' '}
+                <span className="head-en" lang="en" translate="no">
+                  Archives &amp; Official YouTube Channel
+                </span>
+              </h3>
+              <p>प्रेस कतरन, चित्र दीर्घा और वीडियो दीर्घा (यूट्यूब चैनल सहित)।</p>
+              <div className="hero-actions">
+                <Link className="ledger-link" to="/gallery">अभिलेखागार खोलें</Link>
+                <Link className="ledger-link ledger-link--yt" to="/videos">
+                  <YouTubeIcon size={20} />
+                  <span>यूट्यूब वीडियो दीर्घा</span>
+                </Link>
+              </div>
             </SpotlightCard>
           </FadeContent>
+
+          <div style={{ marginTop: 'var(--space-2xl)' }}>
+            <div className="section-head" style={{ marginBottom: 'var(--space-lg)' }}>
+              <h3>
+                वीडियो दीर्घा (प्रमुख सत्र){' '}
+                <span className="head-en" lang="en" translate="no">
+                  Featured Video Sessions
+                </span>
+              </h3>
+              <div className="hero-actions">
+                <Link className="btn" to="/videos">सभी वीडियो अभिलेख देखें</Link>
+                <a
+                  className="btn btn--primary"
+                  href={site.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <YouTubeIcon size={20} />
+                  <span>यूट्यूब चैनल</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="grid-3 video-grid" style={{ marginBottom: 0 }}>
+              {galleryData.videos.slice(0, 3).map((v) => (
+                <article className="video-card" key={v.id}>
+                  <div className="video-frame">
+                    <iframe
+                      src={`https://www.youtube.com/embed/${v.videoId}`}
+                      title={v.title}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
+                  </div>
+                  <div className="video-meta">
+                    <span className="video-channel-row ledger-index">
+                      <YouTubeIcon size={20} />
+                      <span>{v.occasion} ({v.date}, {v.location})</span>
+                    </span>
+                    <h4 className="video-title">{v.title}</h4>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -226,7 +335,12 @@ export default function HomePage() {
           </div>
 
           <div className="split-copy">
-            <h2 id="rakshak-home-title">भारतीय भाषा रक्षक (Bhartiya Bhasha Rakshak)</h2>
+            <h2 id="rakshak-home-title">
+              भारतीय भाषा रक्षक{' '}
+              <span className="head-en" lang="en" translate="no">
+                Bhartiya Bhasha Rakshak (Guardians of Indian Languages)
+              </span>
+            </h2>
             <p className="lead">भारत भाषा प्रहरी, भारतीय भाषा सेनानी, हिंदी के विश्वदूत, भाषा सेवी, सम्मान प्राप्तकर्ता तथा हिंदी के द्वीप।</p>
             <p>भाषा आंदोलन और सांस्कृतिक संवर्धन को समर्पित व्यक्तित्वों एवं वैश्विक हिंदी केंद्रों की छह प्रमुख श्रेणियों का परिचय एक स्थान पर उपलब्ध है।</p>
             <div>

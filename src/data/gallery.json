@@ -1,20 +1,51 @@
 {
+  "pressCuttings": [
+    {
+      "id": "cut-1",
+      "category": "राष्ट्रीय समाचार",
+      "headline": "वैश्विक हिंदी सम्मेलन 2014 (विलेपार्ले, मुंबई): 400+ प्रतिनिधियों की सहभागिता व सम्मान रिपोर्ट",
+      "link": "/karyakram#vhs"
+    },
+    {
+      "id": "cut-2",
+      "category": "साहित्यिक पत्रिका",
+      "headline": "प्रवासी संसार, गगनांचल, वसुधा और लेखनी में प्रकाशित प्रवासी हिंदी व भारतीय भाषा विमर्श",
+      "link": "/prakashan#books"
+    },
+    {
+      "id": "cut-3",
+      "category": "प्रवासी हिंदी समाचार",
+      "headline": "दक्षिण अफ्रीका, मॉरीशस, नीदरलैंड, कनाडा, ब्रिटेन व न्यूजीलैंड से विश्वदूत शृंखला समाचार",
+      "link": "/bhasha-rakshak#vishwadoot"
+    }
+  ],
+  "cuttingFolders": [
+    { "title": "राष्ट्रीय समाचार कतरन", "meta": "2012 से 2020 अभिलेख" },
+    { "title": "साहित्यिक पत्रिका समीक्षा", "meta": "प्रवासी संसार व लेखनी" },
+    { "title": "प्रवासी हिंदी समाचार", "meta": "विश्वदूत एवं हिंदी द्वीप" }
+  ],
   "photos": [
     {
       "id": "gal-1",
-      "category": "सभागार",
-      "title": "प्रमुख सभागार एवं संगोष्ठी मंच",
-      "caption": "सम्मेलन एवं संवाद के लिए काष्ठ सभागार (प्रतीकात्मक स्लॉट 01)",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Tianjin_Grand_Theater_Concert_Hall.jpg/1280px-Tianjin_Grand_Theater_Concert_Hall.jpg",
-      "width": 3533,
-      "height": 2199,
-      "creditName": "北京驱动文化传媒有限公司",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Tianjin_Grand_Theater_Concert_Hall.jpg",
-      "license": "CC BY-SA 3.0"
+      "category": "सम्मेलन सभागार",
+      "occasion": "वैश्विक हिंदी सम्मेलन 2014",
+      "date": "10 सितंबर 2014",
+      "location": "विलेपार्ले, मुंबई",
+      "title": "वैश्विक हिंदी सम्मेलन 2014 सभागार, मुंबई",
+      "caption": "वैश्विक हिंदी सम्मेलन 2014, विलेपार्ले, मुंबई सभागार",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/%E0%A4%B5%E0%A5%88%E0%A4%B6%E0%A5%8D%E0%A4%B5%E0%A4%BF%E0%A4%95_%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%A8_2014_-_%E0%A4%B8%E0%A4%AD%E0%A4%BE%E0%A4%97%E0%A4%BE%E0%A4%B0.jpg/1280px-%E0%A4%B5%E0%A5%88%E0%A4%B6%E0%A5%8D%E0%A4%B5%E0%A4%BF%E0%A4%95_%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%A8_2014_-_%E0%A4%B8%E0%A4%AD%E0%A4%BE%E0%A4%97%E0%A4%BE%E0%A4%B0.jpg",
+      "width": 4386,
+      "height": 2278,
+      "creditName": "Wikimedia Commons (वैश्विक हिंदी सम्मेलन)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:%E0%A4%B5%E0%A5%88%E0%A4%B6%E0%A5%8D%E0%A4%B5%E0%A4%BF%E0%A4%95_%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%A8_2014_-_%E0%A4%B8%E0%A4%AD%E0%A4%BE%E0%A4%97%E0%A4%BE%E0%A4%B0.jpg",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "gal-2",
       "category": "ग्रंथागार",
+      "occasion": "पुस्तक प्रदर्शनी एवं संगोष्ठी",
+      "date": "23 जून 2019",
+      "location": "एम.एम.पी. शाह कॉलेज, मुंबई",
       "title": "पुस्तक प्रदर्शनी एवं ग्रंथागार कक्ष",
       "caption": "ऐतिहासिक ग्रंथागार की पुस्तक पंक्तियां (प्रतीकात्मक स्लॉट 02)",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/13-11-02-olb-by-RalfR-03.jpg/1280px-13-11-02-olb-by-RalfR-03.jpg",
@@ -27,6 +58,9 @@
     {
       "id": "gal-3",
       "category": "साहित्य लेखन",
+      "occasion": "भाषा एवं भारतीय समन्वय सत्र",
+      "date": "11 जनवरी 2020",
+      "location": "के.सी. कॉलेज, मुंबई",
       "title": "लेखक संवाद एवं साहित्य लेखन",
       "caption": "कागज पर स्याही की कलम से लेखन कार्य (प्रतीकात्मक स्लॉट 03)",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Fountain_pen_writing_%28literacy%29.jpg/1280px-Fountain_pen_writing_%28literacy%29.jpg",
@@ -39,6 +73,9 @@
     {
       "id": "gal-4",
       "category": "प्रकाशन",
+      "occasion": "प्रकाशन एवं मुद्रण अभिलेख",
+      "date": "30 जून 2018",
+      "location": "मुंबई",
       "title": "मुद्रण धरोहर एवं प्रकाशन विमोचन",
       "caption": "मुद्रण प्रेस के पुराने काष्ठ अक्षर (प्रतीकात्मक स्लॉट 04)",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Wood_Type_close-up.jpg/1280px-Wood_Type_close-up.jpg",
@@ -51,6 +88,9 @@
     {
       "id": "gal-5",
       "category": "ग्रंथागार",
+      "occasion": "दुर्लभ ग्रंथ संग्रह",
+      "date": "05 अक्तूबर 2017",
+      "location": "मुंबई",
       "title": "साहित्यिक पुस्तकों का संग्रह",
       "caption": "चमड़े की जिल्द वाली चार प्राचीन पुस्तकें (प्रतीकात्मक स्लॉट 05)",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Old_Books_01.JPG/1280px-Old_Books_01.JPG",
@@ -63,6 +103,9 @@
     {
       "id": "gal-6",
       "category": "साहित्य लेखन",
+      "occasion": "प्रवासी भारतीय एवं हिंदी सत्र",
+      "date": "09 जनवरी 2016",
+      "location": "के.सी. महाविद्यालय, मुंबई",
       "title": "अध्ययन एवं संवाद कक्ष",
       "caption": "ऊंची पुस्तक अलमारियों से सजा अध्ययन कक्ष (प्रतीकात्मक स्लॉट 06)",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Interior_of_Cantys_Bookshop_July_2022.jpg/1280px-Interior_of_Cantys_Bookshop_July_2022.jpg",
@@ -71,6 +114,138 @@
       "creditName": "Nick-D",
       "creditUrl": "https://commons.wikimedia.org/wiki/File:Interior_of_Cantys_Bookshop_July_2022.jpg",
       "license": "CC BY-SA 4.0"
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid-1",
+      "videoId": "YfGBzuAQJjM",
+      "featured": true,
+      "occasion": "अखिल भारतीय अधिवक्ता कल्याण समिति मंच",
+      "date": "22 नवंबर 2026",
+      "location": "वाराणसी",
+      "title": "वाराणसी में अखिल भारतीय अधिवक्ता कल्याण समिति के मंच पर जनभाषा में न्याय की बात",
+      "url": "https://www.youtube.com/watch?v=YfGBzuAQJjM"
+    },
+    {
+      "id": "vid-2",
+      "videoId": "2cPWb6lCGXM",
+      "featured": true,
+      "occasion": "जनभाषा में न्याय रैली",
+      "date": "22 नवंबर 2026",
+      "location": "वाराणसी",
+      "title": "डॉ. मोतीलाल गुप्ता 'आदित्य' के नेतृत्व में जनभाषा में न्याय पर वाराणसी रैली",
+      "url": "https://www.youtube.com/watch?v=2cPWb6lCGXM"
+    },
+    {
+      "id": "vid-3",
+      "videoId": "Foy1X2aFhmc",
+      "featured": true,
+      "occasion": "सीएसआईआर मुख्यालय समारोह",
+      "date": "2025",
+      "location": "नई दिल्ली",
+      "title": "विज्ञान एवं औद्योगिक अनुसंधान परिषद मुख्यालय, नई दिल्ली में मुख्य अतिथि संबोधन",
+      "url": "https://www.youtube.com/watch?v=Foy1X2aFhmc"
+    },
+    {
+      "id": "vid-4",
+      "videoId": "i3r6ADOGQkU",
+      "featured": true,
+      "occasion": "बिहार इंस्टीट्यूट ऑफ लॉ संगोष्ठी",
+      "date": "10 अक्तूबर 2025",
+      "location": "पटना",
+      "title": "पद्मश्री विमल कुमार जैन का संबोधन, बिहार इंस्टीट्यूट ऑफ लॉ",
+      "url": "https://www.youtube.com/watch?v=i3r6ADOGQkU"
+    },
+    {
+      "id": "vid-5",
+      "videoId": "u9LT2RXYZL8",
+      "featured": true,
+      "occasion": "बिहार इंस्टीट्यूट ऑफ लॉ संगोष्ठी",
+      "date": "10 अक्तूबर 2025",
+      "location": "पटना",
+      "title": "डॉ. मोतीलाल गुप्ता 'आदित्य' का संबोधन, बिहार इंस्टीट्यूट ऑफ लॉ",
+      "url": "https://www.youtube.com/watch?v=u9LT2RXYZL8"
+    },
+    {
+      "id": "vid-6",
+      "videoId": "3uGsH5wbPqo",
+      "featured": true,
+      "occasion": "स्वतंत्रता दिवस विशेष ई-संगोष्ठी",
+      "date": "15 अगस्त 2020",
+      "location": "ऑनलाइन मंच",
+      "title": "क्या नई शिक्षा नीति से लौटेगा मातृभाषा माध्यम? (स्वतंत्रता दिवस ई-संगोष्ठी)",
+      "url": "https://www.youtube.com/watch?v=3uGsH5wbPqo"
+    },
+    {
+      "id": "vid-7",
+      "videoId": "TLtUzVIgA9Y",
+      "featured": false,
+      "occasion": "जनभाषा में न्याय अभियान",
+      "date": "22 नवंबर 2026",
+      "location": "वाराणसी",
+      "title": "वाराणसी में जनभाषा में न्याय की मांग",
+      "url": "https://www.youtube.com/watch?v=TLtUzVIgA9Y"
+    },
+    {
+      "id": "vid-8",
+      "videoId": "LYMOBKGvij8",
+      "featured": false,
+      "occasion": "पटना उच्च न्यायालय संवाद",
+      "date": "15 सितंबर 2026",
+      "location": "पटना उच्च न्यायालय",
+      "title": "पटना उच्च न्यायालय में जनभाषा एवं न्याय संवाद",
+      "url": "https://www.youtube.com/watch?v=LYMOBKGvij8"
+    },
+    {
+      "id": "vid-9",
+      "videoId": "2FJCX7Nip3o",
+      "featured": false,
+      "occasion": "पटना उच्च न्यायालय अधिवक्ता संवाद",
+      "date": "09 अक्तूबर 2025",
+      "location": "पटना उच्च न्यायालय",
+      "title": "अधिवक्ता इंद्रदेव प्रसाद (पटना उच्च न्यायालय) का वक्तव्य",
+      "url": "https://www.youtube.com/watch?v=2FJCX7Nip3o"
+    },
+    {
+      "id": "vid-10",
+      "videoId": "QjObVC0LH4w",
+      "featured": false,
+      "occasion": "बिहार इंस्टीट्यूट ऑफ लॉ संगोष्ठी",
+      "date": "10 अक्तूबर 2025",
+      "location": "पटना",
+      "title": "धर्मनाथ प्रसाद यादव का वक्तव्य, बिहार इंस्टीट्यूट ऑफ लॉ",
+      "url": "https://www.youtube.com/watch?v=QjObVC0LH4w"
+    },
+    {
+      "id": "vid-11",
+      "videoId": "h6kZv3g0kZ0",
+      "featured": false,
+      "occasion": "बिहार इंस्टीट्यूट ऑफ लॉ संगोष्ठी",
+      "date": "10 अक्तूबर 2025",
+      "location": "पटना",
+      "title": "बिहार इंस्टीट्यूट ऑफ लॉ, पटना में भाषा एवं विधि सत्र",
+      "url": "https://www.youtube.com/watch?v=h6kZv3g0kZ0"
+    },
+    {
+      "id": "vid-12",
+      "videoId": "DThRBowdjSk",
+      "featured": false,
+      "occasion": "भाषा अभियान संवाद",
+      "date": "30 नवंबर 2025",
+      "location": "भारत",
+      "title": "वैश्विक हिंदी सम्मेलन भाषा अभियान वीडियो अभिलेख",
+      "url": "https://www.youtube.com/watch?v=DThRBowdjSk"
+    },
+    {
+      "id": "vid-13",
+      "videoId": "AEykn7vvIFw",
+      "featured": false,
+      "occasion": "विशेष आत्मीय संवाद",
+      "date": "2025",
+      "location": "मुंबई",
+      "title": "सेवानिवृत्ति पर मन की बात और कुछ जज्बात",
+      "url": "https://www.youtube.com/watch?v=AEykn7vvIFw"
     }
   ]
 }
