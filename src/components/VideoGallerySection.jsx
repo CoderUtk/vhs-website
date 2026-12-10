@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import YouTubeIcon from './YouTubeIcon';
-import galleryData from '../data/gallery.json';
+import { useContent } from '../context/ContentContext';
 import site from '../data/site.json';
 
 export default function VideoGallerySection({ defaultShowAll = false, showHeading = true }) {
+  const { gallery: galleryData } = useContent();
   const [showAllVideos, setShowAllVideos] = useState(defaultShowAll);
 
   const embeddedVideos = useMemo(
     () => (showAllVideos ? galleryData.videos : galleryData.videos.filter((v) => v.featured)),
-    [showAllVideos]
+    [showAllVideos, galleryData.videos]
   );
 
   return (

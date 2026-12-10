@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import SmartLink from '../components/SmartLink';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
-import rakshakData from '../data/rakshak.json';
+import { useContent } from '../context/ContentContext';
 
 export default function BhashaRakshakPage() {
+  const { rakshak: rakshakData } = useContent();
   const { hash } = useLocation();
   const navigate = useNavigate();
   const tabRefs = useRef([]);
-  const [activeId, setActiveId] = useState(rakshakData.divisions[0].id);
+  const [activeId, setActiveId] = useState(rakshakData.divisions[0]?.id || 'prahari');
   const [profileCategory, setProfileCategory] = useState('सभी');
   const [query, setQuery] = useState('');
 
@@ -225,7 +227,7 @@ export default function BhashaRakshakPage() {
                     <td>{profile.name}</td>
                     <td>{profile.category}</td>
                     <td>
-                      <Link className="ledger-link" to={profile.articleLink}>{profile.articleTitle}</Link>
+                      <SmartLink className="ledger-link" to={profile.articleLink}>{profile.articleTitle}</SmartLink>
                     </td>
                   </tr>
                 ))}

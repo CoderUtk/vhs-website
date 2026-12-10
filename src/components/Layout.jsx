@@ -35,6 +35,14 @@ const ROUTE_META = {
   '/videos': {
     title: 'यूट्यूब वीडियो दीर्घा (YouTube Videos) | वैश्विक हिंदी सम्मेलन',
     description: 'वैश्विक हिंदी सम्मेलन के आधिकारिक यूट्यूब चैनल के सभी एम्बेडेड वीडियो सत्र एवं संगोष्ठी अभिलेख।'
+  },
+  '/newsletters': {
+    title: 'गूगल समूह न्यूज़लेटर (Newsletters) | वैश्विक हिंदी सम्मेलन',
+    description: 'वैश्विक हिंदी सम्मेलन गूगल ई-मेल समूह, मासिक बुलेटिन तथा ई-संगोष्ठी अंक संग्रह।'
+  },
+  '/admin': {
+    title: 'व्यवस्थापक पटल (Admin CMS) | वैश्विक हिंदी सम्मेलन',
+    description: 'सामग्री, प्रकाशन, समाचार, न्यूज़लेटर, भाषा रक्षक एवं वीडियो दीर्घा प्रबंधन पटल।'
   }
 };
 
@@ -213,6 +221,8 @@ export default function Layout({ children, credits }) {
                   <span>यूट्यूब चैनल ({site.youtubeHandle})</span>
                 </a>
               </li>
+              <li><Link to="/newsletters">गूगल समूह न्यूज़लेटर</Link></li>
+              <li><Link to="/admin">व्यवस्थापक लॉगिन (Admin)</Link></li>
             </ul>
           </div>
 

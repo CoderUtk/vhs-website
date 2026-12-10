@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import Layout from '../components/Layout';
-import programsData from '../data/programs.json';
+import { useContent } from '../context/ContentContext';
 
 export default function ProgramsPage() {
+  const { programs: programsData } = useContent();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 

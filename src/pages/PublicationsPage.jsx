@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import SmartLink from '../components/SmartLink';
 import Folder from '../components/reactbits/Folder';
-import publicationsData from '../data/publications.json';
+import { useContent } from '../context/ContentContext';
 
 const LIBRARY_TABS = [
   { id: 'books', label: 'पुस्तकें' },
@@ -11,6 +12,7 @@ const LIBRARY_TABS = [
 ];
 
 export default function PublicationsPage() {
+  const { publications: publicationsData, newsletters } = useContent();
   const [articleQuery, setArticleQuery] = useState('');
   const [repoCategory, setRepoCategory] = useState('सभी');
   const [libTab, setLibTab] = useState('books');
@@ -72,6 +74,7 @@ export default function PublicationsPage() {
               <a className="btn btn--primary" href="#samagri">नवीनतम आलेख एवं सामग्री</a>
               <a className="btn" href="#bhandar">प्रकाशित आलेख भंडार</a>
               <a className="btn" href="#books">पुस्तकालय</a>
+              <a className="btn" href="#newsletters">गूगल समूह न्यूज़लेटर</a>
             </div>
           </div>
         </div>
@@ -121,7 +124,7 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      <Link className="ledger-link" to={item.link}>{item.title}</Link>
+                      <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
                     </td>
                   </tr>
                 ))}
@@ -178,7 +181,7 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      <Link className="ledger-link" to={item.link}>{item.article}</Link>
+                      <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
                     </td>
                   </tr>
                 ))}
@@ -369,6 +372,64 @@ export default function PublicationsPage() {
               चयनित संग्रह: <strong>{selectedDoc}</strong>
             </p>
           )}
+        </div>
+      </section>
+
+      <section className="section band--paper" id="newsletters" aria-labelledby="pub-newsletters-title">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="pub-newsletters-title">
+              गूगल समूह न्यूज़लेटर{' '}
+              <span className="head-en" lang="en" translate="no">
+                Google Groups Newsletters
+              </span>
+            </h2>
+            <p className="lead">{newsletters.groupDescription}</p>
+          </div>
+
+          <div className="hero-actions" style={{ marginBottom: 'var(--space-xl)' }}>
+            {newsletters.googleGroupUrl && (
+              <a
+                className="btn btn--primary"
+                href={newsletters.googleGroupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                गूगल समूह से जुड़ें / पढ़ें (Open Google Group)
+              </a>
+            )}
+            <Link className="btn" to="/newsletters">सभी न्यूज़लेटर अंक देखें</Link>
+          </div>
+
+          <div className="table-wrap">
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>अंक</th>
+                  <th>दिनांक</th>
+                  <th>विषय एवं सारांश</th>
+                  <th>लिंक</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(newsletters.issues || []).slice(0, 3).map((item) => (
+                  <tr key={item.id}>
+                    <td className="num">{item.issueNumber}</td>
+                    <td className="num">{item.date}</td>
+                    <td>
+                      <strong>{item.topic}</strong>
+                      {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
+                    </td>
+                    <td>
+                      <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                        अंक पढ़ें
+                      </SmartLink>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </Layout>

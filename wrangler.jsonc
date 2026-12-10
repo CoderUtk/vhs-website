@@ -1,8 +1,18 @@
 {
   "name": "vhs-website",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-19",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vhs-cms-db",
+      "database_id": "eb36959c-a900-4692-afc0-3a5c6d1ceb67"
+    }
+  ]
 }

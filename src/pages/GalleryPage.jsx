@@ -2,20 +2,22 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import YouTubeIcon from '../components/YouTubeIcon';
+import SmartLink from '../components/SmartLink';
 import VideoGallerySection from '../components/VideoGallerySection';
 import AccordionGallery from '../components/reactbits/AccordionGallery';
 import Masonry from '../components/reactbits/Masonry';
 import Folder from '../components/reactbits/Folder';
-import galleryData from '../data/gallery.json';
+import { useContent } from '../context/ContentContext';
 
 export default function GalleryPage() {
+  const { gallery: galleryData } = useContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const [cuttingCategory, setCuttingCategory] = useState('सभी');
 
   const categories = useMemo(() => {
     const set = new Set(galleryData.photos.map((p) => p.category));
     return ['सभी', ...Array.from(set)];
-  }, []);
+  }, [galleryData.photos]);
 
   const paramCat = searchParams.get('category');
   const category = paramCat && categories.includes(paramCat) ? paramCat : 'सभी';
@@ -27,7 +29,7 @@ export default function GalleryPage() {
 
   const cuttingCategories = useMemo(
     () => ['सभी', ...Array.from(new Set(galleryData.pressCuttings.map((c) => c.category)))],
-    []
+    [galleryData.pressCuttings]
   );
 
   const filteredCuttings = useMemo(
@@ -35,7 +37,7 @@ export default function GalleryPage() {
       cuttingCategory === 'सभी'
         ? galleryData.pressCuttings
         : galleryData.pressCuttings.filter((c) => c.category === cuttingCategory),
-    [cuttingCategory]
+    [cuttingCategory, galleryData.pressCuttings]
   );
 
   const filteredPhotos = useMemo(
@@ -43,7 +45,7 @@ export default function GalleryPage() {
       category === 'सभी'
         ? galleryData.photos
         : galleryData.photos.filter((p) => p.category === category),
-    [category]
+    [category, galleryData.photos]
   );
 
   const accordionItems = galleryData.photos.slice(0, 5).map((p) => ({
@@ -138,7 +140,7 @@ export default function GalleryPage() {
                     <tr key={item.id}>
                       <td>{item.category}</td>
                       <td>
-                        <Link className="ledger-link" to={item.link}>{item.headline}</Link>
+                        <SmartLink className="ledger-link" to={item.link}>{item.headline}</SmartLink>
                       </td>
                     </tr>
                   ))}

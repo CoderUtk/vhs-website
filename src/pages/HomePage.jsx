@@ -5,12 +5,16 @@ import YouTubeIcon from '../components/YouTubeIcon';
 import AnimatedList from '../components/reactbits/AnimatedList';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import FadeContent from '../components/reactbits/FadeContent';
+import { useContent } from '../context/ContentContext';
 import site from '../data/site.json';
-import newsData from '../data/news.json';
-import programsData from '../data/programs.json';
-import galleryData from '../data/gallery.json';
 
 export default function HomePage() {
+  const {
+    news: newsData,
+    programs: programsData,
+    gallery: galleryData,
+    newsletters,
+  } = useContent();
   const [programTab, setProgramTab] = useState('vhs');
   const vhsTabRef = useRef(null);
   const indianTabRef = useRef(null);
@@ -102,7 +106,12 @@ export default function HomePage() {
               maxHeight={380}
               showGradients={false}
               onItemSelect={(item) => {
-                if (item?.link) navigate(item.link);
+                if (!item?.link) return;
+                if (/^(https?:|mailto:)/i.test(item.link)) {
+                  window.open(item.link, '_blank', 'noopener,noreferrer');
+                } else {
+                  navigate(item.link);
+                }
               }}
             />
           </FadeContent>
@@ -269,6 +278,35 @@ export default function HomePage() {
               </div>
             </SpotlightCard>
           </FadeContent>
+
+          <div className="newsletter-banner">
+            <div>
+              <h3>
+                गूगल समूह न्यूज़लेटर एवं ई-संगोष्ठी{' '}
+                <span className="head-en" lang="en" translate="no">
+                  Google Groups Newsletters ({newsletters.memberCountLabel})
+                </span>
+              </h3>
+              <p className="muted" style={{ marginTop: 'var(--space-xs)' }}>
+                {newsletters.groupDescription}
+              </p>
+            </div>
+            <div className="hero-actions">
+              <Link className="btn btn--primary" to="/newsletters">
+                सभी न्यूज़लेटर अंक देखें
+              </Link>
+              {newsletters.googleGroupUrl && (
+                <a
+                  className="btn"
+                  href={newsletters.googleGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  गूगल समूह खोलें
+                </a>
+              )}
+            </div>
+          </div>
 
           <div style={{ marginTop: 'var(--space-2xl)' }}>
             <div className="section-head" style={{ marginBottom: 'var(--space-lg)' }}>

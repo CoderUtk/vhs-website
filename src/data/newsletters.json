@@ -1,0 +1,34 @@
+{
+  "groupTitle": "वैश्विक हिंदी सम्मेलन गूगल समूह एवं न्यूज़लेटर",
+  "groupTitleEn": "Vaishwik Hindi Sammelan Google Group & Newsletters",
+  "groupDescription": "विश्व भर के हिंदी व भारतीय भाषा-प्रेमियों, साहित्यकारों, पत्रकारों और भाषा-प्रौद्योगिकीविदों के लिए गूगल ई-मेल समूह, मासिक बुलेटिन तथा ई-संगोष्ठी सार संग्रह।",
+  "googleGroupUrl": "https://groups.google.com/g/vaishwikhindisammelan",
+  "subscribeEmail": "",
+  "memberCountLabel": "8,500+ ई-मेल समूह सदस्य",
+  "issues": [
+    {
+      "id": "nl-1",
+      "issueNumber": "अंक 01",
+      "date": "जनवरी 2026",
+      "topic": "जनभाषा में न्याय व न्यायालयी हिंदी अभियान बुलेटिन",
+      "summary": "वाराणसी व पटना उच्च न्यायालय परिसरों में जनभाषा में न्याय संवाद, अधिवक्ता मंच और ई-संगोष्ठी रिपोर्ट।",
+      "url": "https://groups.google.com/g/vaishwikhindisammelan"
+    },
+    {
+      "id": "nl-2",
+      "issueNumber": "अंक 02",
+      "date": "अक्तूबर 2025",
+      "topic": "नई शिक्षा नीति, मातृभाषा माध्यम और ई-गवर्नेंस संवाद",
+      "summary": "विश्वविद्यालयों और न्यायिक संस्थानों में मातृभाषा माध्यम व डिजिटल देवनागरी मानकीकरण पर विशेष चर्चा।",
+      "url": "https://groups.google.com/g/vaishwikhindisammelan"
+    },
+    {
+      "id": "nl-3",
+      "issueNumber": "अंक 03",
+      "date": "जून 2025",
+      "topic": "वैश्विक ई-संगोष्ठी तथा प्रवासी हिंदी विश्वदूत श्रृंखला",
+      "summary": "दक्षिण अफ्रीका, मॉरीशस, नीदरलैंड, ब्रिटेन व कनाडा के प्रवासी हिंदी केंद्रों की गतिविधियों का संकलन।",
+      "url": "https://groups.google.com/g/vaishwikhindisammelan"
+    }
+  ]
+}
