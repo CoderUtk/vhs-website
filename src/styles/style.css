@@ -1606,6 +1606,10 @@ body {
   .footer-links {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .admin-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1626,7 +1630,9 @@ body {
   .nav-links a,
   .nav-toggle,
   .ledger-row,
-  .tab {
+  .tab,
+  .admin-nav-tab,
+  .admin-subtab {
     transition: none;
   }
 }
@@ -1694,4 +1700,104 @@ body {
   margin-top: var(--space-2xs);
   font-size: var(--text-sm);
   color: var(--color-muted);
+}
+
+.admin-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.admin-nav-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 54px;
+  padding: var(--space-xs) var(--space-md);
+  text-align: left;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-nav-tab:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink);
+  }
+}
+
+.admin-nav-tab[aria-selected="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.admin-nav-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-nav-hi {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.admin-nav-en {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.admin-nav-tab[aria-selected="true"] .admin-nav-en {
+  color: var(--color-paper-2);
+  opacity: 0.88;
+}
+
+.admin-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.admin-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-subtab:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink);
+  }
+}
+
+.admin-subtab[aria-selected="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.admin-subtab[aria-selected="true"] .admin-sub-en {
+  color: var(--color-accent-ink);
+  opacity: 0.9;
 }

@@ -841,18 +841,23 @@ export default function AdminPage() {
                 </div>
               )}
 
-              <div className="seg" role="tablist" aria-label="सामग्री अनुभाग (Content Sections)">
+              <div className="admin-nav-grid" role="tablist" aria-label="सामग्री अनुभाग (Content Sections)">
                 {ADMIN_TABS.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
-                    className="tab"
+                    className="admin-nav-tab"
                     aria-selected={activeTab === tab.id}
                     onClick={() => handleSelectTab(tab.id)}
                   >
-                    <ThemeIcon icon={tab.icon} size={17} />
-                    <span>{tab.label} ({tab.labelEn})</span>
+                    <ThemeIcon icon={tab.icon} size={18} />
+                    <span className="admin-nav-text">
+                      <span className="admin-nav-hi">{tab.label}</span>
+                      <span className="admin-nav-en" lang="en" translate="no">
+                        {tab.labelEn}
+                      </span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -980,13 +985,13 @@ export default function AdminPage() {
               )}
 
               {subTabs.length > 1 && (
-                <div className="seg" role="tablist" aria-label="उप-अनुभाग (Sub-sections)">
+                <div className="admin-subtabs" role="tablist" aria-label="उप-अनुभाग (Sub-sections)">
                   {subTabs.map((sub, idx) => (
                     <button
                       key={sub.path}
                       type="button"
                       role="tab"
-                      className="tab"
+                      className="admin-subtab"
                       aria-selected={subTabIndex === idx}
                       onClick={() => handleSelectSubTab(idx)}
                     >
