@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Video01Icon } from '@hugeicons/core-free-icons';
 import YouTubeIcon from './YouTubeIcon';
+import { SectionIcon } from './ThemeIcon';
 import { useContent } from '../context/ContentContext';
 import site from '../data/site.json';
 
@@ -18,7 +20,10 @@ export default function VideoGallerySection({ defaultShowAll = false, showHeadin
       {showHeading && (
         <div className="section-head">
           <h2 id="video-title">
-            वीडियो दीर्घा{' '}
+            <span className="head-main">
+              <SectionIcon icon={Video01Icon} />
+              <span>वीडियो दीर्घा</span>
+            </span>
             <span className="head-en" lang="en" translate="no">
               Video Archive &amp; Official YouTube Sessions
             </span>

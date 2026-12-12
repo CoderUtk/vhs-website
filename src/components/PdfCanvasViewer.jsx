@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  BookOpen01Icon,
+  Scroll01Icon,
+  ZoomInAreaIcon,
+  ZoomOutAreaIcon,
+} from '@hugeicons/core-free-icons';
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { ThemeIcon } from './ThemeIcon';
 
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -164,7 +173,8 @@ export default function PdfCanvasViewer({ url, title }) {
             aria-selected={mode === 'single'}
             onClick={() => setMode('single')}
           >
-            एक पृष्ठ (Single Page)
+            <ThemeIcon icon={BookOpen01Icon} size={16} />
+            <span>एक पृष्ठ (Single Page)</span>
           </button>
           <button
             type="button"
@@ -173,7 +183,8 @@ export default function PdfCanvasViewer({ url, title }) {
             aria-selected={mode === 'scroll'}
             onClick={() => setMode('scroll')}
           >
-            निरंतर स्क्रॉल (Scroll)
+            <ThemeIcon icon={Scroll01Icon} size={16} />
+            <span>निरंतर स्क्रॉल (Scroll)</span>
           </button>
         </div>
 
@@ -185,7 +196,8 @@ export default function PdfCanvasViewer({ url, title }) {
               onClick={() => goToPage(pageNum - 1)}
               disabled={pageNum <= 1}
             >
-              पिछला पृष्ठ
+              <ThemeIcon icon={ArrowLeft01Icon} size={16} />
+              <span>पिछला पृष्ठ</span>
             </button>
             <form
               className="pdf-page-jump"
@@ -216,7 +228,8 @@ export default function PdfCanvasViewer({ url, title }) {
               onClick={() => goToPage(pageNum + 1)}
               disabled={pageNum >= numPages}
             >
-              अगला पृष्ठ
+              <span>अगला पृष्ठ</span>
+              <ThemeIcon icon={ArrowRight01Icon} size={16} />
             </button>
           </div>
         )}
@@ -227,15 +240,15 @@ export default function PdfCanvasViewer({ url, title }) {
             className="btn pdf-ctrl-btn"
             onClick={() => adjustZoom(-0.25)}
             disabled={zoom <= 0.75}
-            aria-label="ज़ूम कम करें"
+            aria-label="ज़ूम कम करें (Zoom Out)"
           >
-            −
+            <ThemeIcon icon={ZoomOutAreaIcon} size={17} />
           </button>
           <button
             type="button"
             className="btn pdf-ctrl-btn num"
             onClick={() => setZoom(1)}
-            aria-label="100% ज़ूम"
+            aria-label="100% ज़ूम (Reset Zoom)"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -244,9 +257,9 @@ export default function PdfCanvasViewer({ url, title }) {
             className="btn pdf-ctrl-btn"
             onClick={() => adjustZoom(0.25)}
             disabled={zoom >= 2.0}
-            aria-label="ज़ूम बढ़ाएं"
+            aria-label="ज़ूम बढ़ाएं (Zoom In)"
           >
-            +
+            <ThemeIcon icon={ZoomInAreaIcon} size={17} />
           </button>
         </div>
       </div>

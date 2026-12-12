@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft01Icon, BookOpen01Icon } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import PdfCanvasViewer from '../components/PdfCanvasViewer';
+import { ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 
 function resolvePdfRecord(kind, id, { publications, newsletters, gallery }) {
@@ -153,11 +155,13 @@ export default function PdfReaderPage() {
             )}
             <div className="hero-actions">
               <Link className="btn btn--primary" to={record.backTo}>
-                {record.backLabel}
+                <ThemeIcon icon={ArrowLeft01Icon} size={17} />
+                <span>{record.backLabel}</span>
               </Link>
               {record.textReaderTo && (
                 <Link className="btn" to={record.textReaderTo}>
-                  आलेख पाठ रूप में पढ़ें
+                  <ThemeIcon icon={BookOpen01Icon} size={17} />
+                  <span>आलेख पाठ रूप में पढ़ें</span>
                 </Link>
               )}
             </div>

@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Image01Icon,
+  NewspaperIcon,
+  Pdf01Icon,
+  Video01Icon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import YouTubeIcon from '../components/YouTubeIcon';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import SmartLink from '../components/SmartLink';
 import VideoGallerySection from '../components/VideoGallerySection';
 import AccordionGallery from '../components/reactbits/AccordionGallery';
@@ -89,9 +96,18 @@ export default function GalleryPage() {
             </h1>
             <p className="lead">प्रेस कतरन, चित्र दीर्घा तथा वीडियो दीर्घा (वैश्विक हिंदी सम्मेलन यूट्यूब चैनल सहित) का व्यवस्थित संग्रह।</p>
             <div className="hero-actions">
-              <a className="btn btn--primary" href="#press-cuttings">प्रेस कतरन</a>
-              <a className="btn" href="#photo-gallery">चित्र दीर्घा</a>
-              <a className="btn" href="#video-gallery">वीडियो दीर्घा</a>
+              <a className="btn btn--primary" href="#press-cuttings">
+                <ThemeIcon icon={NewspaperIcon} size={18} />
+                <span>प्रेस कतरन</span>
+              </a>
+              <a className="btn" href="#photo-gallery">
+                <ThemeIcon icon={Image01Icon} size={18} />
+                <span>चित्र दीर्घा</span>
+              </a>
+              <a className="btn" href="#video-gallery">
+                <ThemeIcon icon={Video01Icon} size={18} />
+                <span>वीडियो दीर्घा</span>
+              </a>
               <Link className="btn" to="/videos">
                 <YouTubeIcon size={20} />
                 <span>यूट्यूब वीडियो पृष्ठ</span>
@@ -105,7 +121,10 @@ export default function GalleryPage() {
         <div className="container split">
           <div className="split-copy">
             <h2 id="cuttings-title">
-              प्रेस कतरन{' '}
+              <span className="head-main">
+                <SectionIcon icon={NewspaperIcon} />
+                <span>प्रेस कतरन</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Newspaper &amp; Magazine Press Cuttings
               </span>
@@ -143,8 +162,9 @@ export default function GalleryPage() {
                         <SmartLink className="ledger-link" to={item.link}>{item.headline}</SmartLink>
                         {item.pdfUrl && (
                           <div style={{ marginTop: '4px' }}>
-                            <Link className="ledger-link" to={`/read/cutting/${item.id}`}>
-                              PDF पढ़ें (View PDF)
+                            <Link className="ledger-link inline-icon-link" to={`/read/cutting/${item.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें (View PDF)</span>
                             </Link>
                           </div>
                         )}
@@ -180,7 +200,10 @@ export default function GalleryPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="gallery-grid-title">
-              चित्र दीर्घा{' '}
+              <span className="head-main">
+                <SectionIcon icon={Image01Icon} />
+                <span>चित्र दीर्घा</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Conference Photo Archive
               </span>

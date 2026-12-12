@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom';
+import {
+  Award01Icon,
+  Globe02Icon,
+  LibraryIcon,
+  Mail01Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 import { getInitials } from '../utils/mediaTools';
 import site from '../data/site.json';
@@ -27,10 +35,17 @@ export default function AboutPage() {
             <p className="lead">{site.heroLead}</p>
             <p className="muted">{about.founded}</p>
             <div className="hero-actions">
-              <a className="btn btn--primary" href="#committee">कार्य-समिति एवं पदाधिकारी</a>
-              <a className="btn" href="#kamini-tribute">डॉ. कामिनी स्मृति सम्मान</a>
+              <a className="btn btn--primary" href="#committee">
+                <ThemeIcon icon={UserGroupIcon} size={18} />
+                <span>कार्य-समिति एवं पदाधिकारी</span>
+              </a>
+              <a className="btn" href="#kamini-tribute">
+                <ThemeIcon icon={Award01Icon} size={18} />
+                <span>डॉ. कामिनी स्मृति सम्मान</span>
+              </a>
               <a className="btn" href={site.wikipediaUrl} target="_blank" rel="noopener noreferrer">
-                विकिपीडिया पृष्ठ देखें
+                <ThemeIcon icon={Globe02Icon} size={18} />
+                <span>विकिपीडिया पृष्ठ देखें</span>
               </a>
             </div>
           </div>
@@ -49,7 +64,10 @@ export default function AboutPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="pillars-title">
-              संगठन के चार प्रमुख आधार{' '}
+              <span className="head-main">
+                <SectionIcon icon={LibraryIcon} />
+                <span>संगठन के चार प्रमुख आधार</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Four Foundational Pillars
               </span>
@@ -90,7 +108,10 @@ export default function AboutPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="committee-title">
-              कार्य-समिति एवं पदाधिकारी{' '}
+              <span className="head-main">
+                <SectionIcon icon={UserGroupIcon} />
+                <span>कार्य-समिति एवं पदाधिकारी</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Executive Committee &amp; Leadership
               </span>
@@ -152,7 +173,10 @@ export default function AboutPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="kamini-title">
-              {about.kaminiTribute?.title}{' '}
+              <span className="head-main">
+                <SectionIcon icon={Award01Icon} />
+                <span>{about.kaminiTribute?.title}</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Dr. Kamini Memorial Global Hindi Service Award
               </span>
@@ -167,7 +191,10 @@ export default function AboutPage() {
         <div className="container split">
           <div className="split-copy">
             <h2 id="contact-title">
-              संगठन संपर्क विवरण{' '}
+              <span className="head-main">
+                <SectionIcon icon={Mail01Icon} />
+                <span>संगठन संपर्क विवरण</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Organization Contact Details
               </span>

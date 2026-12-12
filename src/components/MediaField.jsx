@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react';
+import {
+  CloudUploadIcon,
+  Delete02Icon,
+  FolderLibraryIcon,
+  Pdf01Icon,
+  SparklesIcon,
+} from '@hugeicons/core-free-icons';
 import { compressImageFile, extractPdfCoverFile, formatBytes } from '../utils/mediaTools';
+import { ThemeIcon } from './ThemeIcon';
 
 export async function uploadMediaFileToR2(file) {
   const formData = new FormData();
@@ -46,19 +54,19 @@ export default function MediaField({
     try {
       let fileToUpload = rawFile;
       if (type === 'image') {
-        setBusy('चित्र संपीड़ित एवं अपलोड हो रहा है…');
+        setBusy('चित्र संपीड़ित एवं अपलोड हो रहा है… (Compressing & uploading…)');
         fileToUpload = await compressImageFile(rawFile);
       } else {
-        setBusy('PDF अपलोड हो रहा है…');
+        setBusy('PDF अपलोड हो रहा है… (Uploading PDF…)');
         setLocalPdfFile(rawFile);
       }
 
       const uploaded = await uploadMediaFileToR2(fileToUpload);
       onChange(uploaded.url);
       if (onUploaded) await onUploaded(uploaded);
-      setNotice(`अपलोड पूर्ण: ${uploaded.filename} (${formatBytes(uploaded.sizeBytes)})`);
+      setNotice(`अपलोड पूर्ण (Uploaded): ${uploaded.filename} (${formatBytes(uploaded.sizeBytes)})`);
     } catch (err) {
-      setError(err?.message || 'अपलोड विफल रहा।');
+      setError(err?.message || 'अपलोड विफल रहा (Upload failed).');
     } finally {
       setBusy('');
     }
@@ -68,15 +76,18 @@ export default function MediaField({
     if (!onExtractCover || (!localPdfFile && !value)) return;
     setError('');
     setNotice('');
-    setBusy('पृष्ठ 1 से आवरण चित्र बन रहा है…');
+    setBusy('पृष्ठ 1 से आवरण चित्र बन रहा है… (Extracting Page 1…)');
     try {
       const coverFile = await extractPdfCoverFile(localPdfFile || value);
       const uploaded = await uploadMediaFileToR2(coverFile);
       onExtractCover(uploaded.url);
       if (onUploaded) await onUploaded(uploaded);
-      setNotice(`आवरण चित्र सहेजा गया (${formatBytes(uploaded.sizeBytes)})`);
+      setNotice(`आवरण चित्र सहेजा गया (Cover saved: ${formatBytes(uploaded.sizeBytes)})`);
     } catch (err) {
-      setError(err?.message || 'PDF पृष्ठ 1 से आवरण चित्र नहीं बन सका (बाहरी CORS लिंक होने पर आवरण अलग से अपलोड करें)।');
+      setError(
+        err?.message ||
+          'PDF पृष्ठ 1 से आवरण चित्र नहीं बन सका (Could not extract Page 1; upload cover image separately if blocked by CORS).'
+      );
     } finally {
       setBusy('');
     }
@@ -91,7 +102,11 @@ export default function MediaField({
         className="admin-input"
         type="text"
         value={value || ''}
-        placeholder={type === 'pdf' ? 'PDF लिंक पेस्ट करें या नीचे अपलोड करें' : 'चित्र लिंक पेस्ट करें या नीचे अपलोड करें'}
+        placeholder={
+          type === 'pdf'
+            ? 'PDF लिंक पेस्ट करें या नीचे अपलोड करें (Paste PDF URL or upload)'
+            : 'चित्र लिंक पेस्ट करें या नीचे अपलोड करें (Paste image URL or upload)'
+        }
         onChange={(e) => {
           setLocalPdfFile(null);
           onChange(e.target.value);
@@ -106,14 +121,18 @@ export default function MediaField({
             className="table-action admin-delete-btn"
             onClick={() => onChange('')}
           >
-            चित्र हटाएं
+            <ThemeIcon icon={Delete02Icon} size={15} />
+            <span>चित्र हटाएं (Remove)</span>
           </button>
         </div>
       )}
 
       {value && type === 'pdf' && (
         <div className="media-preview-row">
-          <span className="media-pdf-badge">{value}</span>
+          <span className="media-pdf-badge inline-icon-link">
+            <ThemeIcon icon={Pdf01Icon} size={16} />
+            <span>{value}</span>
+          </span>
           <button
             type="button"
             className="table-action admin-delete-btn"
@@ -122,7 +141,8 @@ export default function MediaField({
               onChange('');
             }}
           >
-            PDF हटाएं
+            <ThemeIcon icon={Delete02Icon} size={15} />
+            <span>PDF हटाएं (Remove)</span>
           </button>
         </div>
       )}
@@ -142,7 +162,14 @@ export default function MediaField({
           disabled={Boolean(busy)}
           onClick={() => fileInputRef.current?.click()}
         >
-          {busy ? busy : type === 'pdf' ? 'PDF अपलोड करें (अधिकतम 25 MB)' : 'चित्र अपलोड करें (ऑटो-कम्प्रेस)'}
+          <ThemeIcon icon={CloudUploadIcon} size={17} />
+          <span>
+            {busy
+              ? busy
+              : type === 'pdf'
+                ? 'PDF अपलोड करें (Upload PDF, max 25 MB)'
+                : 'चित्र अपलोड करें (Upload Image)'}
+          </span>
         </button>
 
         <button
@@ -151,9 +178,12 @@ export default function MediaField({
           disabled={Boolean(busy)}
           onClick={() => setPickerOpen((prev) => !prev)}
         >
-          {pickerOpen
-            ? 'लाइब्रेरी बंद करें'
-            : `मीडिया लाइब्रेरी (${matchingMedia.length})`}
+          <ThemeIcon icon={FolderLibraryIcon} size={17} />
+          <span>
+            {pickerOpen
+              ? 'लाइब्रेरी बंद करें (Close)'
+              : `मीडिया लाइब्रेरी (Library: ${matchingMedia.length})`}
+          </span>
         </button>
 
         {type === 'pdf' && value && onExtractCover && (
@@ -163,7 +193,8 @@ export default function MediaField({
             disabled={Boolean(busy)}
             onClick={handleExtractCover}
           >
-            PDF पृष्ठ 1 को आवरण बनाएं
+            <ThemeIcon icon={SparklesIcon} size={17} />
+            <span>PDF पृष्ठ 1 को आवरण बनाएं (Use Page 1 as Cover)</span>
           </button>
         )}
       </div>
@@ -193,7 +224,9 @@ export default function MediaField({
                   {type === 'image' ? (
                     <img src={item.url} alt={item.filename} loading="lazy" />
                   ) : (
-                    <span className="media-pdf-icon">PDF</span>
+                    <span className="media-pdf-icon">
+                      <ThemeIcon icon={Pdf01Icon} size={22} />
+                    </span>
                   )}
                   <span className="media-picker-name">{item.filename}</span>
                   <span className="muted" style={{ fontSize: '0.7rem' }}>
@@ -204,7 +237,7 @@ export default function MediaField({
             </div>
           ) : (
             <p className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-              अभी कोई {type === 'pdf' ? 'PDF' : 'चित्र'} अपलोड नहीं किया गया है।
+              अभी कोई {type === 'pdf' ? 'PDF' : 'चित्र'} अपलोड नहीं किया गया है। (No {type === 'pdf' ? 'PDF' : 'image'} uploaded yet.)
             </p>
           )}
         </div>

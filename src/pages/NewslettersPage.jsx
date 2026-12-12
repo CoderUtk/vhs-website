@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  BookOpen01Icon,
+  Globe02Icon,
+  Mail01Icon,
+  Pdf01Icon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 
 export default function NewslettersPage() {
@@ -43,15 +50,20 @@ export default function NewslettersPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  गूगल समूह से जुड़ें / पढ़ें (Open Google Group)
+                  <ThemeIcon icon={Globe02Icon} size={18} />
+                  <span>गूगल समूह से जुड़ें / पढ़ें (Open Google Group)</span>
                 </a>
               )}
               {newsletters.subscribeEmail && (
                 <a className="btn" href={`mailto:${newsletters.subscribeEmail}`}>
-                  ईमेल से सदस्यता लें
+                  <ThemeIcon icon={Mail01Icon} size={18} />
+                  <span>ईमेल से सदस्यता लें</span>
                 </a>
               )}
-              <Link className="btn" to="/prakashan">सामग्री एवं प्रकाशन</Link>
+              <Link className="btn" to="/prakashan">
+                <ThemeIcon icon={BookOpen01Icon} size={18} />
+                <span>सामग्री एवं प्रकाशन</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -61,7 +73,10 @@ export default function NewslettersPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="newsletter-issues-title">
-              प्रकाशित न्यूज़लेटर एवं ई-संगोष्ठी अंक{' '}
+              <span className="head-main">
+                <SectionIcon icon={Mail01Icon} />
+                <span>प्रकाशित न्यूज़लेटर एवं ई-संगोष्ठी अंक</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Newsletter &amp; Google Group Issue Archive
               </span>
@@ -130,8 +145,9 @@ export default function NewslettersPage() {
                             </SmartLink>
                           )}
                           {item.pdfUrl && (
-                            <Link className="ledger-link" to={`/read/newsletter/${item.id}`}>
-                              PDF पढ़ें
+                            <Link className="ledger-link inline-icon-link" to={`/read/newsletter/${item.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें</span>
                             </Link>
                           )}
                         </div>

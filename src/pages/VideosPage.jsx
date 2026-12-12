@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
+import { Archive01Icon, Video01Icon } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import VideoGallerySection from '../components/VideoGallerySection';
 import YouTubeIcon from '../components/YouTubeIcon';
+import { ThemeIcon } from '../components/ThemeIcon';
 import site from '../data/site.json';
 
 export default function VideosPage() {
@@ -21,13 +23,17 @@ export default function VideosPage() {
             </p>
             <div className="hero-actions">
               <a className="btn btn--primary" href="#video-list">
-                वीडियो सूची तालिका देखें
+                <ThemeIcon icon={Video01Icon} size={18} />
+                <span>वीडियो सूची तालिका देखें</span>
               </a>
               <a className="btn" href={site.youtubeUrl} target="_blank" rel="noopener noreferrer">
                 <YouTubeIcon size={20} />
                 <span>यूट्यूब चैनल ({site.youtubeHandle})</span>
               </a>
-              <Link className="btn" to="/gallery">संपूर्ण अभिलेखागार</Link>
+              <Link className="btn" to="/gallery">
+                <ThemeIcon icon={Archive01Icon} size={18} />
+                <span>संपूर्ण अभिलेखागार</span>
+              </Link>
             </div>
           </div>
         </div>

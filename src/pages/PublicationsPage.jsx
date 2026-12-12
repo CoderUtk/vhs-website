@@ -1,14 +1,25 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Book02Icon,
+  BookOpen01Icon,
+  File01Icon,
+  FolderLibraryIcon,
+  Mail01Icon,
+  NewspaperIcon,
+  Pdf01Icon,
+  QuillWrite01Icon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import Folder from '../components/reactbits/Folder';
 import { useContent } from '../context/ContentContext';
 
 const LIBRARY_TABS = [
-  { id: 'books', label: 'पुस्तकें' },
-  { id: 'magazines', label: 'पत्रिकाएं' },
-  { id: 'writings', label: 'प्रकाशित लेख' }
+  { id: 'books', label: 'पुस्तकें', icon: Book02Icon },
+  { id: 'magazines', label: 'पत्रिकाएं', icon: NewspaperIcon },
+  { id: 'writings', label: 'प्रकाशित लेख', icon: File01Icon }
 ];
 
 export default function PublicationsPage() {
@@ -71,10 +82,22 @@ export default function PublicationsPage() {
             </h1>
             <p className="lead">नवीनतम आलेख एवं सामग्री, प्रकाशित आलेख भंडार तथा पुस्तकालय संग्रह।</p>
             <div className="hero-actions">
-              <a className="btn btn--primary" href="#samagri">नवीनतम आलेख एवं सामग्री</a>
-              <a className="btn" href="#bhandar">प्रकाशित आलेख भंडार</a>
-              <a className="btn" href="#books">पुस्तकालय</a>
-              <a className="btn" href="#newsletters">गूगल समूह न्यूज़लेटर</a>
+              <a className="btn btn--primary" href="#samagri">
+                <ThemeIcon icon={QuillWrite01Icon} size={18} />
+                <span>नवीनतम आलेख एवं सामग्री</span>
+              </a>
+              <a className="btn" href="#bhandar">
+                <ThemeIcon icon={FolderLibraryIcon} size={18} />
+                <span>प्रकाशित आलेख भंडार</span>
+              </a>
+              <a className="btn" href="#books">
+                <ThemeIcon icon={BookOpen01Icon} size={18} />
+                <span>पुस्तकालय</span>
+              </a>
+              <a className="btn" href="#newsletters">
+                <ThemeIcon icon={Mail01Icon} size={18} />
+                <span>गूगल समूह न्यूज़लेटर</span>
+              </a>
             </div>
           </div>
         </div>
@@ -84,7 +107,10 @@ export default function PublicationsPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="samagri-title">
-              नवीनतम आलेख एवं सामग्री{' '}
+              <span className="head-main">
+                <SectionIcon icon={QuillWrite01Icon} />
+                <span>नवीनतम आलेख एवं सामग्री</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Latest Articles &amp; Language Material
               </span>
@@ -133,8 +159,9 @@ export default function PublicationsPage() {
                           <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
                         )}
                         {item.pdfUrl && (
-                          <Link className="ledger-link" to={`/read/article/${item.id}`}>
-                            PDF पढ़ें
+                          <Link className="ledger-link inline-icon-link" to={`/read/article/${item.id}`}>
+                            <ThemeIcon icon={Pdf01Icon} size={16} />
+                            <span>PDF पढ़ें</span>
                           </Link>
                         )}
                       </div>
@@ -156,7 +183,10 @@ export default function PublicationsPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="bhandar-title">
-              प्रकाशित आलेख भंडार{' '}
+              <span className="head-main">
+                <SectionIcon icon={FolderLibraryIcon} />
+                <span>प्रकाशित आलेख भंडार</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Published Articles Repository
               </span>
@@ -203,8 +233,9 @@ export default function PublicationsPage() {
                           <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
                         )}
                         {item.pdfUrl && (
-                          <Link className="ledger-link" to={`/read/repo/${item.id}`}>
-                            PDF पढ़ें
+                          <Link className="ledger-link inline-icon-link" to={`/read/repo/${item.id}`}>
+                            <ThemeIcon icon={Pdf01Icon} size={16} />
+                            <span>PDF पढ़ें</span>
                           </Link>
                         )}
                       </div>
@@ -221,7 +252,10 @@ export default function PublicationsPage() {
         <div className="container split">
           <div className="split-copy">
             <h2 id="books-title">
-              पुस्तकालय{' '}
+              <span className="head-main">
+                <SectionIcon icon={BookOpen01Icon} />
+                <span>पुस्तकालय</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Library: Books, Magazines &amp; Published Writings
               </span>
@@ -268,7 +302,8 @@ export default function PublicationsPage() {
                 onClick={() => setLibTab(tab.id)}
                 onKeyDown={(e) => handleLibKeyDown(e, idx)}
               >
-                {tab.label}
+                <ThemeIcon icon={tab.icon} size={17} />
+                <span>{tab.label}</span>
               </button>
             ))}
           </div>
@@ -299,7 +334,8 @@ export default function PublicationsPage() {
                       <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{b.author}</p>
                       {b.pdfUrl && (
                         <Link className="btn btn--primary" to={`/read/book/${b.id}`}>
-                          PDF पढ़ें (Read PDF)
+                          <ThemeIcon icon={Pdf01Icon} size={17} />
+                          <span>PDF पढ़ें (Read PDF)</span>
                         </Link>
                       )}
                     </div>
@@ -333,7 +369,8 @@ export default function PublicationsPage() {
                       <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{m.publisher}</p>
                       {m.pdfUrl && (
                         <Link className="btn btn--primary" to={`/read/magazine/${m.id}`}>
-                          PDF पढ़ें (Read PDF)
+                          <ThemeIcon icon={Pdf01Icon} size={17} />
+                          <span>PDF पढ़ें (Read PDF)</span>
                         </Link>
                       )}
                     </div>
@@ -363,8 +400,9 @@ export default function PublicationsPage() {
                         <td className="num">{w.monthYear}</td>
                         <td>
                           {w.pdfUrl ? (
-                            <Link className="ledger-link" to={`/read/writing/${w.id}`}>
-                              PDF पढ़ें
+                            <Link className="ledger-link inline-icon-link" to={`/read/writing/${w.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें</span>
                             </Link>
                           ) : (
                             <span className="muted">संदर्भ</span>
@@ -443,7 +481,10 @@ export default function PublicationsPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="pub-newsletters-title">
-              गूगल समूह न्यूज़लेटर{' '}
+              <span className="head-main">
+                <SectionIcon icon={Mail01Icon} />
+                <span>गूगल समूह न्यूज़लेटर</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Google Groups Newsletters
               </span>
@@ -503,8 +544,9 @@ export default function PublicationsPage() {
                             </SmartLink>
                           )}
                           {item.pdfUrl && (
-                            <Link className="ledger-link" to={`/read/newsletter/${item.id}`}>
-                              PDF पढ़ें
+                            <Link className="ledger-link inline-icon-link" to={`/read/newsletter/${item.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें</span>
                             </Link>
                           )}
                         </div>

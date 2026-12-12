@@ -1,18 +1,43 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Add01Icon,
+  Archive01Icon,
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  BookOpen01Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  CleanIcon,
+  Delete02Icon,
+  Edit02Icon,
+  FloppyDiskIcon,
+  FolderLibraryIcon,
+  HardDriveIcon,
+  Home01Icon,
+  LockPasswordIcon,
+  Login01Icon,
+  Logout01Icon,
+  Mail01Icon,
+  NewspaperIcon,
+  RefreshIcon,
+  Shield01Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import MediaField from '../components/MediaField';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 import { formatBytes } from '../utils/mediaTools';
 
 const ADMIN_TABS = [
-  { id: 'publications', label: 'आलेख एवं प्रकाशन', labelEn: 'Articles & Publications' },
-  { id: 'newsletters', label: 'गूगल समूह न्यूज़लेटर', labelEn: 'Google Groups Newsletters' },
-  { id: 'news', label: 'समाचार', labelEn: 'News' },
-  { id: 'programs', label: 'कार्यक्रम', labelEn: 'Programs' },
-  { id: 'rakshak', label: 'भाषा रक्षक', labelEn: 'Bhasha Rakshak' },
-  { id: 'about', label: 'पदाधिकारी एवं परिचय', labelEn: 'Committee & About' },
-  { id: 'gallery', label: 'अभिलेखागार एवं वीडियो', labelEn: 'Gallery & Videos' },
+  { id: 'publications', label: 'आलेख एवं प्रकाशन', labelEn: 'Articles & Publications', icon: BookOpen01Icon },
+  { id: 'newsletters', label: 'गूगल समूह न्यूज़लेटर', labelEn: 'Google Groups Newsletters', icon: Mail01Icon },
+  { id: 'news', label: 'समाचार', labelEn: 'News', icon: NewspaperIcon },
+  { id: 'programs', label: 'कार्यक्रम', labelEn: 'Programs', icon: Calendar03Icon },
+  { id: 'rakshak', label: 'भाषा रक्षक', labelEn: 'Bhasha Rakshak', icon: Shield01Icon },
+  { id: 'about', label: 'पदाधिकारी एवं परिचय', labelEn: 'Committee & About', icon: UserGroupIcon },
+  { id: 'gallery', label: 'अभिलेखागार एवं वीडियो', labelEn: 'Gallery & Videos', icon: Archive01Icon },
 ];
 
 const SUB_TABS = {
@@ -20,6 +45,7 @@ const SUB_TABS = {
     {
       path: 'library.books',
       label: 'पुस्तकें',
+      labelEn: 'Books',
       prefix: 'book',
       titleKey: 'bookName',
       subtitleKey: 'author',
@@ -34,6 +60,7 @@ const SUB_TABS = {
     {
       path: 'library.magazines',
       label: 'पत्रिकाएं',
+      labelEn: 'Magazines',
       prefix: 'mag',
       titleKey: 'magazineName',
       subtitleKey: 'publisher',
@@ -48,6 +75,7 @@ const SUB_TABS = {
     {
       path: 'library.publishedWritings',
       label: 'प्रकाशित लेख',
+      labelEn: 'Published Writings',
       prefix: 'pub-art',
       titleKey: 'articleTitle',
       subtitleKey: 'publicationName',
@@ -56,13 +84,14 @@ const SUB_TABS = {
         { key: 'author', label: 'लेखक (Author)' },
         { key: 'publicationName', label: 'पुस्तक / पत्रिका का नाम (Publication)' },
         { key: 'monthYear', label: 'माह / वर्ष (Month / Year)' },
-        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, वैकल्पिक)', type: 'mediaImage' },
+        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, Optional)', type: 'mediaImage' },
         { key: 'pdfUrl', label: 'लेख PDF फ़ाइल (View-Only PDF)', type: 'mediaPdf', coverTarget: 'coverImage' },
       ],
     },
     {
       path: 'latestArticles',
       label: 'नवीनतम आलेख',
+      labelEn: 'Latest Articles',
       prefix: 'art',
       titleKey: 'subject',
       subtitleKey: 'author',
@@ -70,29 +99,30 @@ const SUB_TABS = {
         { key: 'subject', label: 'विषय (Subject)' },
         { key: 'category', label: 'श्रेणी (Category)' },
         { key: 'author', label: 'लेखक का नाम (Author)' },
-        { key: 'date', label: 'दिनांक (Date, वैकल्पिक)' },
+        { key: 'date', label: 'दिनांक (Date, Optional)' },
         { key: 'title', label: 'आलेख शीर्षक (Article Title)' },
-        { key: 'link', label: 'लिंक (URL या /path)' },
-        { key: 'coverImage', label: 'आवरण / लेखक चित्र (Cover Image, वैकल्पिक)', type: 'mediaImage' },
-        { key: 'pdfUrl', label: 'आलेख PDF फ़ाइल (View-Only PDF, वैकल्पिक)', type: 'mediaPdf', coverTarget: 'coverImage' },
-        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, वेबसाइट पर सीधे पढ़ने हेतु)', type: 'textarea', rows: 10 },
+        { key: 'link', label: 'लिंक (URL or /path)' },
+        { key: 'coverImage', label: 'आवरण / लेखक चित्र (Cover Image, Optional)', type: 'mediaImage' },
+        { key: 'pdfUrl', label: 'आलेख PDF फ़ाइल (View-Only PDF, Optional)', type: 'mediaPdf', coverTarget: 'coverImage' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body for on-site reader)', type: 'textarea', rows: 10 },
       ],
     },
     {
       path: 'publishedRepository',
       label: 'प्रकाशित आलेख भंडार',
+      labelEn: 'Published Repository',
       prefix: 'repo',
       titleKey: 'article',
       subtitleKey: 'author',
       fields: [
         { key: 'category', label: 'श्रेणी (Category)' },
         { key: 'author', label: 'लेखक (Author)' },
-        { key: 'date', label: 'दिनांक (Date, वैकल्पिक)' },
+        { key: 'date', label: 'दिनांक (Date, Optional)' },
         { key: 'article', label: 'लेख शीर्षक (Article Title)' },
-        { key: 'link', label: 'लिंक (URL या /path)' },
-        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, वैकल्पिक)', type: 'mediaImage' },
-        { key: 'pdfUrl', label: 'PDF फ़ाइल (View-Only PDF, वैकल्पिक)', type: 'mediaPdf', coverTarget: 'coverImage' },
-        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, वेबसाइट पर सीधे पढ़ने हेतु)', type: 'textarea', rows: 10 },
+        { key: 'link', label: 'लिंक (URL or /path)' },
+        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, Optional)', type: 'mediaImage' },
+        { key: 'pdfUrl', label: 'PDF फ़ाइल (View-Only PDF, Optional)', type: 'mediaPdf', coverTarget: 'coverImage' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body for on-site reader)', type: 'textarea', rows: 10 },
       ],
     },
   ],
@@ -100,6 +130,7 @@ const SUB_TABS = {
     {
       path: 'issues',
       label: 'न्यूज़लेटर अंक',
+      labelEn: 'Newsletter Issues',
       prefix: 'nl',
       titleKey: 'topic',
       subtitleKey: 'date',
@@ -109,10 +140,10 @@ const SUB_TABS = {
         { key: 'author', label: 'लेखक / प्रेषक (Author / Sender)' },
         { key: 'topic', label: 'विषय (Topic)' },
         { key: 'summary', label: 'सारांश (Summary)', type: 'textarea' },
-        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, वैकल्पिक)', type: 'mediaImage' },
-        { key: 'pdfUrl', label: 'न्यूज़लेटर PDF फ़ाइल (View-Only PDF, वैकल्पिक)', type: 'mediaPdf', coverTarget: 'coverImage' },
-        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, ईमेल से कॉपी कर यहां पेस्ट करें)', type: 'textarea', rows: 10 },
-        { key: 'url', label: 'गूगल समूह / अंक लिंक (URL)' },
+        { key: 'coverImage', label: 'आवरण चित्र (Cover Image, Optional)', type: 'mediaImage' },
+        { key: 'pdfUrl', label: 'न्यूज़लेटर PDF फ़ाइल (View-Only PDF, Optional)', type: 'mediaPdf', coverTarget: 'coverImage' },
+        { key: 'content', label: 'पूर्ण आलेख पाठ (Full Article Body, paste from email)', type: 'textarea', rows: 10 },
+        { key: 'url', label: 'गूगल समूह / अंक लिंक (Google Group / Issue URL)' },
       ],
     },
   ],
@@ -120,6 +151,7 @@ const SUB_TABS = {
     {
       path: 'newsItems',
       label: 'नवीनतम भाषा समाचार',
+      labelEn: 'Latest Language News',
       prefix: 'news',
       titleKey: 'title',
       subtitleKey: 'tag',
@@ -128,7 +160,7 @@ const SUB_TABS = {
         { key: 'meta', label: 'श्रेणी (Category)' },
         { key: 'title', label: 'समाचार शीर्षक (Headline)' },
         { key: 'description', label: 'विवरण (Description)', type: 'textarea' },
-        { key: 'link', label: 'लिंक (URL या /path)' },
+        { key: 'link', label: 'लिंक (URL or /path)' },
       ],
     },
   ],
@@ -136,6 +168,7 @@ const SUB_TABS = {
     {
       path: 'vhsPrograms',
       label: 'सम्मेलन कार्यक्रम',
+      labelEn: 'VHS Conferences',
       prefix: 'vhs',
       titleKey: 'title',
       subtitleKey: 'category',
@@ -149,6 +182,7 @@ const SUB_TABS = {
     {
       path: 'indianLanguagePrograms',
       label: 'भारतीय भाषा कार्यक्रम',
+      labelEn: 'Indian Languages',
       prefix: 'ind',
       titleKey: 'title',
       subtitleKey: 'category',
@@ -164,6 +198,7 @@ const SUB_TABS = {
     {
       path: 'profiles',
       label: 'भारत भाषा रक्षक परिचय',
+      labelEn: 'Rakshak Profiles',
       prefix: 'prof',
       titleKey: 'name',
       subtitleKey: 'category',
@@ -172,7 +207,7 @@ const SUB_TABS = {
         { key: 'category', label: 'श्रेणी (Division)', type: 'divisionSelect' },
         { key: 'image', label: 'व्यक्तिगत छायाचित्र (Portrait Photo)', type: 'mediaImage' },
         { key: 'articleTitle', label: 'परिचय आलेख शीर्षक (Article Title)' },
-        { key: 'articleLink', label: 'आलेख लिंक (URL या /path)' },
+        { key: 'articleLink', label: 'आलेख लिंक (URL or /path)' },
       ],
     },
   ],
@@ -180,6 +215,7 @@ const SUB_TABS = {
     {
       path: 'executiveCommittee',
       label: 'कार्य-समिति एवं पदाधिकारी',
+      labelEn: 'Executive Committee',
       prefix: 'ec',
       titleKey: 'name',
       subtitleKey: 'role',
@@ -194,6 +230,7 @@ const SUB_TABS = {
     {
       path: 'videos',
       label: 'यूट्यूब वीडियो',
+      labelEn: 'YouTube Videos',
       prefix: 'vid',
       titleKey: 'title',
       subtitleKey: 'date',
@@ -203,25 +240,27 @@ const SUB_TABS = {
         { key: 'date', label: 'दिनांक (Date)' },
         { key: 'location', label: 'स्थान (Location)' },
         { key: 'title', label: 'वीडियो शीर्षक (Title)' },
-        { key: 'featured', label: 'मुख्य पृष्ठ व प्रमुख 6 में दिखाएं (Featured)', type: 'checkbox' },
+        { key: 'featured', label: 'मुख्य पृष्ठ व प्रमुख 6 में दिखाएं (Featured on Home)', type: 'checkbox' },
       ],
     },
     {
       path: 'pressCuttings',
       label: 'प्रेस कतरन',
+      labelEn: 'Press Cuttings',
       prefix: 'cut',
       titleKey: 'headline',
       subtitleKey: 'category',
       fields: [
         { key: 'category', label: 'श्रेणी (Category)' },
         { key: 'headline', label: 'समाचार / आलेख शीर्षक (Headline)', type: 'textarea' },
-        { key: 'pdfUrl', label: 'प्रेस कतरन PDF (View-Only PDF, वैकल्पिक)', type: 'mediaPdf' },
-        { key: 'link', label: 'लिंक (URL या /path)' },
+        { key: 'pdfUrl', label: 'प्रेस कतरन PDF (View-Only PDF, Optional)', type: 'mediaPdf' },
+        { key: 'link', label: 'लिंक (URL or /path)' },
       ],
     },
     {
       path: 'photos',
       label: 'चित्र दीर्घा',
+      labelEn: 'Photo Gallery',
       prefix: 'gal',
       titleKey: 'title',
       subtitleKey: 'date',
@@ -368,7 +407,7 @@ export default function AdminPage() {
   }, [content, activeTab, dirty]);
 
   const handleSelectTab = (tabId) => {
-    if (dirty && !window.confirm('वर्तमान बदलाव सहेजे नहीं गए हैं। बिना सहेजे अन्य विभाग खोलें?')) {
+    if (dirty && !window.confirm('वर्तमान बदलाव सहेजे नहीं गए हैं। बिना सहेजे अन्य विभाग खोलें? (Switch tab without saving?)')) {
       return;
     }
     setActiveTab(tabId);
@@ -523,7 +562,7 @@ export default function AdminPage() {
   };
 
   const handleResetSection = async () => {
-    if (!window.confirm('क्या आप इस अनुभाग को मूल डिफ़ॉल्ट डेटा पर पुनर्स्थापित करना चाहते हैं?')) {
+    if (!window.confirm('क्या आप इस अनुभाग को मूल डिफ़ॉल्ट डेटा पर पुनर्स्थापित करना चाहते हैं? (Restore default data for this section?)')) {
       return;
     }
     setSaving(true);
@@ -534,7 +573,7 @@ export default function AdminPage() {
         headers: { 'X-Requested-With': 'vhs-admin' },
       });
       if (!res.ok) {
-        setStatusMessage({ type: 'error', text: 'पुनर्स्थापना विफल रही।' });
+        setStatusMessage({ type: 'error', text: 'पुनर्स्थापना विफल रही (Restore failed).' });
         return;
       }
       setDirty(false);
@@ -546,7 +585,7 @@ export default function AdminPage() {
         text: 'मूल डिफ़ॉल्ट डेटा पुनर्स्थापित किया गया। (Restored Default Data)',
       });
     } catch {
-      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका।' });
+      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका (Network error).' });
     } finally {
       setSaving(false);
     }
@@ -562,23 +601,23 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!res.ok || !data?.ok) {
-        setStatusMessage({ type: 'error', text: data?.error || 'सफाई विफल रही।' });
+        setStatusMessage({ type: 'error', text: data?.error || 'सफाई विफल रही (Cleanup failed).' });
         return;
       }
       await refreshMedia();
       setStatusMessage({
         type: 'success',
-        text: `${data.deletedCount} अनुपयोगी फ़ाइलें हटाई गईं (${formatBytes(data.freedBytes)} मुक्त)।`,
+        text: `${data.deletedCount} अनुपयोगी फ़ाइलें हटाई गईं (${formatBytes(data.freedBytes)} मुक्त)। (Removed unused files)`,
       });
     } catch {
-      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: मीडिया सफाई नहीं हो सकी।' });
+      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: मीडिया सफाई नहीं हो सकी (Cleanup failed).' });
     } finally {
       setMediaBusy(false);
     }
   };
 
   const handleDeleteMediaItem = async (key) => {
-    if (!window.confirm('यह फ़ाइल R2 भंडारण से स्थायी रूप से हटाई जाएगी। आगे बढ़ें?')) return;
+    if (!window.confirm('यह फ़ाइल R2 भंडारण से स्थायी रूप से हटाई जाएगी। आगे बढ़ें? (Permanently delete this file?)')) return;
     setMediaBusy(true);
     try {
       const res = await fetch(`/api/admin/media/${key}`, {
@@ -600,13 +639,19 @@ export default function AdminPage() {
         <div className="container">
           <div className="hero-copy">
             <h1 id="admin-title">
-              व्यवस्थापक सामग्री प्रबंधन{' '}
+              <span className="head-main">
+                <SectionIcon icon={LockPasswordIcon} />
+                <span>व्यवस्थापक सामग्री प्रबंधन</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Admin Login &amp; Live Content Manager
               </span>
             </h1>
             <p className="lead">
               लेख, पुस्तक आवरण, व्यक्ति छायाचित्र, PDF प्रलेख, गूगल समूह न्यूज़लेटर, समाचार, कार्यक्रम एवं वीडियो दीर्घा को सीधे ऑनलाइन जोड़ें व संपादित करें।
+            </p>
+            <p className="admin-lead-en" lang="en" translate="no">
+              Manage articles, book covers, member portraits, PDFs, newsletters, news, programs, gallery photos, and YouTube videos directly online.
             </p>
           </div>
         </div>
@@ -616,19 +661,22 @@ export default function AdminPage() {
         <div className="container">
           {authLoading ? (
             <div className="admin-card">
-              <p>सत्र की जांच हो रही है…</p>
+              <p>सत्र की जांच हो रही है… (Checking session…)</p>
             </div>
           ) : !authenticated ? (
-            <div className="admin-card" style={{ maxWidth: '520px' }}>
+            <div className="admin-card" style={{ maxWidth: '540px' }}>
               <h2 style={{ fontSize: 'var(--text-xl)' }}>
-                व्यवस्थापक लॉगिन{' '}
+                <span className="head-main">
+                  <SectionIcon icon={LockPasswordIcon} size={18} />
+                  <span>व्यवस्थापक लॉगिन</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Administrator Sign In
                 </span>
               </h2>
               {!configured && (
                 <div className="admin-status admin-status--error" style={{ marginTop: 'var(--space-md)' }}>
-                  ADMIN_PASSWORD सर्वर पर सेट नहीं है। कृपया Cloudflare Worker secret या .dev.vars कॉन्फ़िगर करें।
+                  ADMIN_PASSWORD सर्वर पर सेट नहीं है। कृपया Cloudflare Worker secret या .dev.vars कॉन्फ़िगर करें। (Server ADMIN_PASSWORD is not configured.)
                 </div>
               )}
               <form className="admin-form" onSubmit={handleLogin} style={{ marginTop: 'var(--space-lg)' }}>
@@ -645,7 +693,7 @@ export default function AdminPage() {
                     className="admin-input"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="पासवर्ड दर्ज करें"
+                    placeholder="पासवर्ड दर्ज करें / Enter admin password"
                   />
                 </div>
                 {loginError && (
@@ -655,16 +703,21 @@ export default function AdminPage() {
                 )}
                 <div className="hero-actions">
                   <button className="btn btn--primary" type="submit" disabled={submittingLogin}>
-                    {submittingLogin ? 'लॉगिन हो रहा है…' : 'लॉगिन करें (Sign In)'}
+                    <ThemeIcon icon={Login01Icon} size={18} />
+                    <span>{submittingLogin ? 'लॉगिन हो रहा है… (Signing In…)' : 'लॉगिन करें (Sign In)'}</span>
                   </button>
-                  <Link className="btn" to="/">मुख्य पृष्ठ पर लौटें</Link>
+                  <Link className="btn" to="/">
+                    <ThemeIcon icon={Home01Icon} size={18} />
+                    <span>मुख्य पृष्ठ (Home)</span>
+                  </Link>
                 </div>
               </form>
             </div>
           ) : (
             <div>
               <div className="admin-toolbar">
-                <div>
+                <div className="inline-icon-link">
+                  <ThemeIcon icon={CheckmarkCircle02Icon} size={18} />
                   <strong>सक्रिय व्यवस्थापक सत्र (Active Admin Session)</strong>
                   {dirty && <span className="admin-dirty"> (सहेजना शेष / Unsaved changes)</span>}
                 </div>
@@ -676,7 +729,8 @@ export default function AdminPage() {
                       onClick={handleResetSection}
                       disabled={saving}
                     >
-                      मूल डेटा पुनर्स्थापित करें
+                      <ThemeIcon icon={RefreshIcon} size={17} />
+                      <span>मूल डेटा पुनर्स्थापित करें (Reset Default)</span>
                     </button>
                   )}
                   <button
@@ -685,18 +739,21 @@ export default function AdminPage() {
                     onClick={handleSaveSection}
                     disabled={saving}
                   >
-                    {saving ? 'सहेजा जा रहा है…' : 'सहेजें और प्रकाशित करें (Save & Publish)'}
+                    <ThemeIcon icon={FloppyDiskIcon} size={17} />
+                    <span>{saving ? 'सहेजा जा रहा है… (Saving…)' : 'सहेजें और प्रकाशित करें (Save & Publish)'}</span>
                   </button>
                   <button type="button" className="btn" onClick={handleLogout}>
-                    लॉगआउट (Sign Out)
+                    <ThemeIcon icon={Logout01Icon} size={17} />
+                    <span>लॉगआउट (Sign Out)</span>
                   </button>
                 </div>
               </div>
 
               <div className="admin-card" style={{ marginBottom: 'var(--space-lg)' }}>
                 <div className="media-quota-head">
-                  <div>
-                    <strong>R2 मीडिया भंडारण सीमा (Hard 1 GB Cap): </strong>
+                  <div className="inline-icon-link">
+                    <ThemeIcon icon={HardDriveIcon} size={18} />
+                    <strong>R2 मीडिया भंडारण सीमा (Hard 1 GB Storage Cap): </strong>
                     <span className="num">
                       {formatBytes(mediaState.usedBytes)} / 1024 MB ({usedPercent.toFixed(1)}%)
                     </span>
@@ -709,7 +766,8 @@ export default function AdminPage() {
                         disabled={mediaBusy}
                         onClick={handleCleanupUnusedMedia}
                       >
-                        अनुपयोगी फ़ाइलें हटाएं ({unusedCount})
+                        <ThemeIcon icon={CleanIcon} size={17} />
+                        <span>अनुपयोगी फ़ाइलें हटाएं (Clean Unused: {unusedCount})</span>
                       </button>
                     )}
                     <button
@@ -717,11 +775,16 @@ export default function AdminPage() {
                       className="btn"
                       onClick={() => setMediaOpen((prev) => !prev)}
                     >
-                      {mediaOpen ? 'मीडिया सूची बंद करें' : `सभी अपलोड फ़ाइलें (${mediaState.items.length})`}
+                      <ThemeIcon icon={FolderLibraryIcon} size={17} />
+                      <span>
+                        {mediaOpen
+                          ? 'मीडिया सूची बंद करें (Close List)'
+                          : `सभी अपलोड फ़ाइलें (All Files: ${mediaState.items.length})`}
+                      </span>
                     </button>
                   </div>
                 </div>
-                <div className="media-quota-track" aria-label="भंडारण उपयोग प्रतिशत">
+                <div className="media-quota-track" aria-label="भंडारण उपयोग प्रतिशत (Storage usage)">
                   <div className="media-quota-fill" style={{ width: `${Math.max(1, usedPercent)}%` }} />
                 </div>
 
@@ -730,35 +793,36 @@ export default function AdminPage() {
                     <table className="ledger-table">
                       <thead>
                         <tr>
-                          <th>फ़ाइल नाम</th>
-                          <th>प्रकार</th>
-                          <th>आकार</th>
-                          <th>स्थिति</th>
-                          <th>क्रिया</th>
+                          <th>फ़ाइल नाम (File Name)</th>
+                          <th>प्रकार (Type)</th>
+                          <th>आकार (Size)</th>
+                          <th>स्थिति (Status)</th>
+                          <th>क्रिया (Action)</th>
                         </tr>
                       </thead>
                       <tbody>
                         {mediaState.items.map((item) => (
                           <tr key={item.key}>
                             <td>{item.filename}</td>
-                            <td>{item.kind === 'pdf' ? 'PDF' : 'चित्र'}</td>
+                            <td>{item.kind === 'pdf' ? 'PDF' : 'चित्र (Image)'}</td>
                             <td className="num">{formatBytes(item.sizeBytes)}</td>
-                            <td>{item.inUse ? 'उपयोग में' : 'अनुपयोगी'}</td>
+                            <td>{item.inUse ? 'उपयोग में (In Use)' : 'अनुपयोगी (Unused)'}</td>
                             <td>
                               <button
                                 type="button"
-                                className="table-action admin-delete-btn"
+                                className="table-action admin-delete-btn inline-icon-link"
                                 disabled={mediaBusy}
                                 onClick={() => handleDeleteMediaItem(item.key)}
                               >
-                                हटाएं
+                                <ThemeIcon icon={Delete02Icon} size={15} />
+                                <span>हटाएं (Delete)</span>
                               </button>
                             </td>
                           </tr>
                         ))}
                         {!mediaState.items.length && (
                           <tr>
-                            <td colSpan={5}>अभी कोई मीडिया फ़ाइल अपलोड नहीं है।</td>
+                            <td colSpan={5}>अभी कोई मीडिया फ़ाइल अपलोड नहीं है। (No media files uploaded yet.)</td>
                           </tr>
                         )}
                       </tbody>
@@ -777,7 +841,7 @@ export default function AdminPage() {
                 </div>
               )}
 
-              <div className="seg" role="tablist" aria-label="सामग्री अनुभाग">
+              <div className="seg" role="tablist" aria-label="सामग्री अनुभाग (Content Sections)">
                 {ADMIN_TABS.map((tab) => (
                   <button
                     key={tab.id}
@@ -787,7 +851,8 @@ export default function AdminPage() {
                     aria-selected={activeTab === tab.id}
                     onClick={() => handleSelectTab(tab.id)}
                   >
-                    {tab.label} ({tab.labelEn})
+                    <ThemeIcon icon={tab.icon} size={17} />
+                    <span>{tab.label} ({tab.labelEn})</span>
                   </button>
                 ))}
               </div>
@@ -915,7 +980,7 @@ export default function AdminPage() {
               )}
 
               {subTabs.length > 1 && (
-                <div className="seg" role="tablist" aria-label="उप-अनुभाग">
+                <div className="seg" role="tablist" aria-label="उप-अनुभाग (Sub-sections)">
                   {subTabs.map((sub, idx) => (
                     <button
                       key={sub.path}
@@ -925,7 +990,10 @@ export default function AdminPage() {
                       aria-selected={subTabIndex === idx}
                       onClick={() => handleSelectSubTab(idx)}
                     >
-                      {sub.label}
+                      <span>{sub.label}</span>
+                      {sub.labelEn && (
+                        <span className="admin-sub-en" lang="en" translate="no">({sub.labelEn})</span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -934,9 +1002,13 @@ export default function AdminPage() {
               <div className="admin-workspace">
                 <div className="admin-card">
                   <div className="admin-list-head">
-                    <h3>{activeSubTab.label} ({currentList.length})</h3>
+                    <h3>
+                      {activeSubTab.label}
+                      {activeSubTab.labelEn ? ` / ${activeSubTab.labelEn}` : ''} ({currentList.length})
+                    </h3>
                     <button type="button" className="btn btn--primary" onClick={handleAddItem}>
-                      + नई प्रविष्टि जोड़ें (Add New)
+                      <ThemeIcon icon={Add01Icon} size={17} />
+                      <span>नई प्रविष्टि जोड़ें (Add New)</span>
                     </button>
                   </div>
 
@@ -951,47 +1023,58 @@ export default function AdminPage() {
                           className="admin-item-select"
                           onClick={() => setSelectedIndex(idx)}
                         >
-                          <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त)'}</strong>
+                          <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त / Untitled)'}</strong>
                           <span className="muted">{item[activeSubTab.subtitleKey] || ''}</span>
                         </button>
                         <div className="admin-row-actions">
                           <button
                             type="button"
-                            className="table-action"
+                            className="table-action inline-icon-link"
                             onClick={() => handleMoveItem(idx, -1)}
                             disabled={idx === 0}
-                            aria-label="ऊपर ले जाएं"
+                            title="ऊपर ले जाएं (Move Up)"
+                            aria-label="ऊपर ले जाएं (Move Up)"
                           >
-                            ऊपर
+                            <ThemeIcon icon={ArrowUp01Icon} size={14} />
+                            <span>ऊपर</span>
                           </button>
                           <button
                             type="button"
-                            className="table-action"
+                            className="table-action inline-icon-link"
                             onClick={() => handleMoveItem(idx, 1)}
                             disabled={idx === currentList.length - 1}
-                            aria-label="नीचे ले जाएं"
+                            title="नीचे ले जाएं (Move Down)"
+                            aria-label="नीचे ले जाएं (Move Down)"
                           >
-                            नीचे
+                            <ThemeIcon icon={ArrowDown01Icon} size={14} />
+                            <span>नीचे</span>
                           </button>
                           <button
                             type="button"
-                            className="table-action admin-delete-btn"
+                            className="table-action admin-delete-btn inline-icon-link"
                             onClick={() => handleDeleteItem(idx)}
-                            aria-label="हटाएं"
+                            title="हटाएं (Delete)"
+                            aria-label="हटाएं (Delete)"
                           >
-                            हटाएं
+                            <ThemeIcon icon={Delete02Icon} size={14} />
+                            <span>हटाएं</span>
                           </button>
                         </div>
                       </div>
                     ))}
                     {!currentList.length && (
-                      <p className="muted">इस सूची में कोई प्रविष्टि नहीं है। नई प्रविष्टि जोड़ें।</p>
+                      <p className="muted">
+                        इस सूची में कोई प्रविष्टि नहीं है। नई प्रविष्टि जोड़ें। (No items yet. Click Add New.)
+                      </p>
                     )}
                   </div>
                 </div>
 
                 <div className="admin-card">
-                  <h3>संपादन प्रपत्र (Edit Selected Item)</h3>
+                  <h3 className="head-main">
+                    <ThemeIcon icon={Edit02Icon} size={19} />
+                    <span>संपादन प्रपत्र (Edit Selected Item)</span>
+                  </h3>
                   {activeItem ? (
                     <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
                       {activeSubTab.fields.map((field) => {
@@ -1083,7 +1166,7 @@ export default function AdminPage() {
                     </div>
                   ) : (
                     <p className="muted" style={{ marginTop: 'var(--space-md)' }}>
-                      बाएं पैनल से किसी प्रविष्टि का चयन करें या नई प्रविष्टि जोड़ें।
+                      बाएं पैनल से किसी प्रविष्टि का चयन करें या नई प्रविष्टि जोड़ें। (Select an item from the left panel or add a new entry.)
                     </p>
                   )}
                 </div>

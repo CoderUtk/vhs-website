@@ -1,7 +1,19 @@
 import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Award01Icon,
+  BookOpen01Icon,
+  Calendar03Icon,
+  LibraryIcon,
+  Mail01Icon,
+  NewspaperIcon,
+  QuillWrite01Icon,
+  Shield01Icon,
+  Video01Icon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import YouTubeIcon from '../components/YouTubeIcon';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import AnimatedList from '../components/reactbits/AnimatedList';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import FadeContent from '../components/reactbits/FadeContent';
@@ -63,8 +75,14 @@ export default function HomePage() {
             </h1>
             <p className="lead">{site.heroLead}</p>
             <div className="hero-actions">
-              <Link className="btn btn--primary" to="/karyakram">भाषा कार्यक्रम देखें</Link>
-              <Link className="btn" to="/bhasha-rakshak">भारतीय भाषा रक्षक</Link>
+              <Link className="btn btn--primary" to="/karyakram">
+                <ThemeIcon icon={Calendar03Icon} size={18} />
+                <span>भाषा कार्यक्रम देखें</span>
+              </Link>
+              <Link className="btn" to="/bhasha-rakshak">
+                <ThemeIcon icon={Shield01Icon} size={18} />
+                <span>भारतीय भाषा रक्षक</span>
+              </Link>
             </div>
           </div>
 
@@ -88,7 +106,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head">
             <h2 id="news-title">
-              नवीनतम भाषा समाचार{' '}
+              <span className="head-main">
+                <SectionIcon icon={NewspaperIcon} />
+                <span>नवीनतम भाषा समाचार</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Latest Language News &amp; Updates
               </span>
@@ -122,7 +143,10 @@ export default function HomePage() {
         <div className="container split">
           <div className="split-copy">
             <h2 id="sevi-title">
-              {newsData.seviSpotlight.title}{' '}
+              <span className="head-main">
+                <SectionIcon icon={Award01Icon} />
+                <span>{newsData.seviSpotlight.title}</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Indian Language Champions in the News
               </span>
@@ -154,7 +178,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head">
             <h2 id="programs-title">
-              भाषा कार्यक्रम{' '}
+              <span className="head-main">
+                <SectionIcon icon={Calendar03Icon} />
+                <span>भाषा कार्यक्रम</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Conferences &amp; Indian Language Initiatives
               </span>
@@ -230,7 +257,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head">
             <h2 id="material-title">
-              नवीनतम भाषा सामग्री{' '}
+              <span className="head-main">
+                <SectionIcon icon={LibraryIcon} />
+                <span>नवीनतम भाषा सामग्री</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Latest Language Resources &amp; Publications
               </span>
@@ -241,7 +271,10 @@ export default function HomePage() {
           <FadeContent duration={0.55} stagger={0.08} threshold={0.1} className="grid-3">
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
               <h3>
-                नवीनतम आलेख एवं सामग्री{' '}
+                <span className="head-main">
+                  <ThemeIcon icon={QuillWrite01Icon} size={20} />
+                  <span>नवीनतम आलेख एवं सामग्री</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Latest Articles &amp; Study Material
                 </span>
@@ -252,7 +285,10 @@ export default function HomePage() {
 
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
               <h3>
-                पुस्तकालय (पुस्तक, पत्रिका एवं लेख){' '}
+                <span className="head-main">
+                  <ThemeIcon icon={BookOpen01Icon} size={20} />
+                  <span>पुस्तकालय (पुस्तक, पत्रिका एवं लेख)</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Library of Books, Journals &amp; Writings
                 </span>
@@ -263,7 +299,10 @@ export default function HomePage() {
 
             <SpotlightCard className="vhs-spotlight" theme="light" spotlightColor="#2b45a8" intensity={0.08}>
               <h3>
-                अभिलेखागार एवं यूट्यूब मंच{' '}
+                <span className="head-main">
+                  <ThemeIcon icon={NewspaperIcon} size={20} />
+                  <span>अभिलेखागार एवं यूट्यूब मंच</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Archives &amp; Official YouTube Channel
                 </span>
@@ -282,7 +321,10 @@ export default function HomePage() {
           <div className="newsletter-banner">
             <div>
               <h3>
-                गूगल समूह न्यूज़लेटर एवं ई-संगोष्ठी{' '}
+                <span className="head-main">
+                  <SectionIcon icon={Mail01Icon} />
+                  <span>गूगल समूह न्यूज़लेटर एवं ई-संगोष्ठी</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Google Groups Newsletters ({newsletters.memberCountLabel})
                 </span>
@@ -311,7 +353,10 @@ export default function HomePage() {
           <div style={{ marginTop: 'var(--space-2xl)' }}>
             <div className="section-head" style={{ marginBottom: 'var(--space-lg)' }}>
               <h3>
-                वीडियो दीर्घा (प्रमुख सत्र){' '}
+                <span className="head-main">
+                  <SectionIcon icon={Video01Icon} />
+                  <span>वीडियो दीर्घा (प्रमुख सत्र)</span>
+                </span>
                 <span className="head-en" lang="en" translate="no">
                   Featured Video Sessions
                 </span>
@@ -374,7 +419,10 @@ export default function HomePage() {
 
           <div className="split-copy">
             <h2 id="rakshak-home-title">
-              भारतीय भाषा रक्षक{' '}
+              <span className="head-main">
+                <SectionIcon icon={Shield01Icon} />
+                <span>भारतीय भाषा रक्षक</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Bhartiya Bhasha Rakshak (Guardians of Indian Languages)
               </span>

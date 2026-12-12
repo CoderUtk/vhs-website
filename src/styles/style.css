@@ -308,7 +308,7 @@ body {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.3vw, 24px);
+  gap: clamp(10px, 1.05vw, 18px);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -330,6 +330,7 @@ body {
 .nav-links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -374,6 +375,7 @@ body {
   display: none;
   align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--space-sm);
@@ -723,6 +725,9 @@ body {
 .tab {
   flex-shrink: 0;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   padding: var(--space-xs) var(--space-lg);
   border: var(--rule-hair) solid var(--color-ink);
@@ -1624,4 +1629,69 @@ body {
   .tab {
     transition: none;
   }
+}
+
+.theme-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.nav-icon {
+  color: var(--color-ink-2);
+  opacity: 0.85;
+  transition: color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+
+.nav-links a[aria-current="page"] .nav-icon,
+.nav-links a:hover .nav-icon {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.head-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.section-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.band--pigment .section-icon-badge {
+  background: color-mix(in oklab, var(--color-field-ink) 10%, transparent);
+  border-color: color-mix(in oklab, var(--color-field-ink) 35%, transparent);
+  color: var(--color-field-ink);
+}
+
+.inline-icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-sub-en {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.tab[aria-selected="true"] .admin-sub-en {
+  color: var(--color-paper-2);
+  opacity: 0.9;
+}
+
+.admin-lead-en {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }

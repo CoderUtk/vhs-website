@@ -1,7 +1,29 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import {
+  Archive01Icon,
+  BookOpen01Icon,
+  Calendar03Icon,
+  Cancel01Icon,
+  Home01Icon,
+  InformationCircleIcon,
+  LockPasswordIcon,
+  Mail01Icon,
+  Menu01Icon,
+  Shield01Icon,
+} from '@hugeicons/core-free-icons';
 import YouTubeIcon from './YouTubeIcon';
+import { ThemeIcon } from './ThemeIcon';
 import site from '../data/site.json';
+
+const NAV_ICONS = {
+  '/': Home01Icon,
+  '/about': InformationCircleIcon,
+  '/karyakram': Calendar03Icon,
+  '/prakashan': BookOpen01Icon,
+  '/bhasha-rakshak': Shield01Icon,
+  '/gallery': Archive01Icon,
+};
 
 const ROUTE_META = {
   '/': {
@@ -139,7 +161,8 @@ export default function Layout({ children, credits, pageTitle }) {
             aria-controls="primary-nav"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            मेनू
+            <ThemeIcon icon={menuOpen ? Cancel01Icon : Menu01Icon} size={18} />
+            <span>मेनू</span>
           </button>
 
           <nav aria-label="मुख्य नेविगेशन">
@@ -151,6 +174,7 @@ export default function Layout({ children, credits, pageTitle }) {
                     end={item.to === '/'}
                     className={({ isActive }) => (isActive ? 'is-active' : undefined)}
                   >
+                    <ThemeIcon icon={NAV_ICONS[item.to]} size={17} className="nav-icon" />
                     <span className="nav-label">
                       <span>{item.label}</span>
                       {item.labelEn && (
@@ -221,8 +245,18 @@ export default function Layout({ children, credits, pageTitle }) {
                   <span>यूट्यूब चैनल ({site.youtubeHandle})</span>
                 </a>
               </li>
-              <li><Link to="/newsletters">गूगल समूह न्यूज़लेटर</Link></li>
-              <li><Link to="/admin">व्यवस्थापक लॉगिन (Admin)</Link></li>
+              <li>
+                <Link className="inline-icon-link" to="/newsletters">
+                  <ThemeIcon icon={Mail01Icon} size={16} />
+                  <span>गूगल समूह न्यूज़लेटर</span>
+                </Link>
+              </li>
+              <li>
+                <Link className="inline-icon-link" to="/admin">
+                  <ThemeIcon icon={LockPasswordIcon} size={16} />
+                  <span>व्यवस्थापक लॉगिन (Admin)</span>
+                </Link>
+              </li>
             </ul>
           </div>
 

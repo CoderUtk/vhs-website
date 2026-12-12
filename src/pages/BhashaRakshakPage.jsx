@@ -1,10 +1,29 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Award01Icon,
+  CheckmarkCircle02Icon,
+  Globe02Icon,
+  LibraryIcon,
+  QuillWrite01Icon,
+  Shield01Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import { useContent } from '../context/ContentContext';
 import { getInitials } from '../utils/mediaTools';
+
+const DIVISION_ICONS = [
+  Shield01Icon,
+  Award01Icon,
+  Globe02Icon,
+  QuillWrite01Icon,
+  CheckmarkCircle02Icon,
+  LibraryIcon,
+];
 
 export default function BhashaRakshakPage() {
   const { rakshak: rakshakData } = useContent();
@@ -91,7 +110,10 @@ export default function BhashaRakshakPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="rakshak-dir-title">
-              रक्षक श्रेणियां एवं परिचय निर्देशिका{' '}
+              <span className="head-main">
+                <SectionIcon icon={Shield01Icon} />
+                <span>रक्षक श्रेणियां एवं परिचय निर्देशिका</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Six Honor Divisions &amp; Overview
               </span>
@@ -116,7 +138,8 @@ export default function BhashaRakshakPage() {
                 onClick={() => selectDivision(div.id, true)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
               >
-                {Number(div.number)}. {div.title}
+                <ThemeIcon icon={DIVISION_ICONS[idx % DIVISION_ICONS.length]} size={16} />
+                <span>{Number(div.number)}. {div.title}</span>
               </button>
             ))}
           </div>
@@ -164,7 +187,10 @@ export default function BhashaRakshakPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="parichay-title">
-              भारत भाषा रक्षक परिचय{' '}
+              <span className="head-main">
+                <SectionIcon icon={UserGroupIcon} />
+                <span>भारत भाषा रक्षक परिचय</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Honoree Profiles &amp; Biographical Directory
               </span>

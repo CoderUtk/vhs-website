@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Calendar03Icon, Globe02Icon } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
+import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 
 export default function ProgramsPage() {
@@ -41,8 +43,14 @@ export default function ProgramsPage() {
             </h1>
             <p className="lead">वैश्विक हिंदी सम्मेलन कार्यक्रम और भारतीय भाषाओं के नए कार्यक्रमों की संपूर्ण रूपरेखा।</p>
             <div className="hero-actions">
-              <a className="btn btn--primary" href="#vhs">वैश्विक हिंदी सम्मेलन कार्यक्रम</a>
-              <a className="btn" href="#indian-languages">भारतीय भाषाओं के नए कार्यक्रम</a>
+              <a className="btn btn--primary" href="#vhs">
+                <ThemeIcon icon={Calendar03Icon} size={18} />
+                <span>वैश्विक हिंदी सम्मेलन कार्यक्रम</span>
+              </a>
+              <a className="btn" href="#indian-languages">
+                <ThemeIcon icon={Globe02Icon} size={18} />
+                <span>भारतीय भाषाओं के नए कार्यक्रम</span>
+              </a>
             </div>
           </div>
         </div>
@@ -52,7 +60,10 @@ export default function ProgramsPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="vhs-prog-title">
-              वैश्विक हिंदी सम्मेलन कार्यक्रम{' '}
+              <span className="head-main">
+                <SectionIcon icon={Calendar03Icon} />
+                <span>वैश्विक हिंदी सम्मेलन कार्यक्रम</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Vaishwik Hindi Sammelan Conferences (2012 to 2020)
               </span>
@@ -109,7 +120,10 @@ export default function ProgramsPage() {
         <div className="container split">
           <div className="split-copy">
             <h2 id="indian-prog-title">
-              भारतीय भाषाओं के नए कार्यक्रम{' '}
+              <span className="head-main">
+                <SectionIcon icon={Globe02Icon} />
+                <span>भारतीय भाषाओं के नए कार्यक्रम</span>
+              </span>
               <span className="head-en" lang="en" translate="no">
                 Indian Languages Digital &amp; Script Initiatives
               </span>
