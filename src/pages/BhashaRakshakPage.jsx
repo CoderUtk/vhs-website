@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import { useContent } from '../context/ContentContext';
+import { getInitials } from '../utils/mediaTools';
 
 export default function BhashaRakshakPage() {
   const { rakshak: rakshakData } = useContent();
@@ -201,43 +202,39 @@ export default function BhashaRakshakPage() {
             ))}
           </div>
 
-          <div className="table-wrap">
-            <table className="ledger-table">
-              <thead>
-                <tr>
-                  <th>चित्र</th>
-                  <th>नाम</th>
-                  <th>श्रेणी</th>
-                  <th>परिचय आलेख का लिंक</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredProfiles.map((profile) => (
-                  <tr key={profile.id}>
-                    <td>
+          <div className="people-grid">
+            {filteredProfiles.map((profile) => {
+              const hasPortrait =
+                profile.image && !profile.image.includes('Latest%20LOGO');
+              return (
+                <article className="person-card" key={profile.id}>
+                  <div className="person-media">
+                    {hasPortrait ? (
                       <img
-                        className="rakshak-thumb"
+                        className="person-avatar"
                         src={profile.image}
-                        width="44"
-                        height="44"
-                        alt={`${profile.name} चित्र`}
+                        alt={profile.name}
                         loading="lazy"
                       />
-                    </td>
-                    <td>{profile.name}</td>
-                    <td>{profile.category}</td>
-                    <td>
-                      <SmartLink className="ledger-link" to={profile.articleLink}>{profile.articleTitle}</SmartLink>
-                    </td>
-                  </tr>
-                ))}
-                {!filteredProfiles.length && (
-                  <tr>
-                    <td colSpan={4}>कोई मेल खाने वाली परिचय प्रविष्टि नहीं मिली।</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                    ) : (
+                      <span className="person-initials" aria-hidden="true">
+                        {getInitials(profile.name)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="person-body">
+                    <span className="ledger-index">{profile.category}</span>
+                    <h3 className="person-name">{profile.name}</h3>
+                    <SmartLink className="ledger-link" to={profile.articleLink}>
+                      {profile.articleTitle}
+                    </SmartLink>
+                  </div>
+                </article>
+              );
+            })}
+            {!filteredProfiles.length && (
+              <p className="muted">कोई मेल खाने वाली परिचय प्रविष्टि नहीं मिली।</p>
+            )}
           </div>
         </div>
       </section>

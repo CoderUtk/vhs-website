@@ -119,15 +119,22 @@ export default function NewslettersPage() {
                         )}
                       </td>
                       <td>
-                        {hasFullContent ? (
-                          <Link className="ledger-link" to={`/newsletters/${item.id}`}>
-                            पूरा आलेख पढ़ें
-                          </Link>
-                        ) : (
-                          <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
-                            समूह में देखें
-                          </SmartLink>
-                        )}
+                        <div className="hero-actions" style={{ paddingTop: 0 }}>
+                          {hasFullContent ? (
+                            <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                              पूरा आलेख पढ़ें
+                            </Link>
+                          ) : (
+                            <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                              समूह में देखें
+                            </SmartLink>
+                          )}
+                          {item.pdfUrl && (
+                            <Link className="ledger-link" to={`/read/newsletter/${item.id}`}>
+                              PDF पढ़ें
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

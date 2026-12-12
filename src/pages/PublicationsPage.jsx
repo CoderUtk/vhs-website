@@ -124,13 +124,20 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      {(item.content || '').trim() ? (
-                        <Link className="ledger-link" to={`/article/${item.id}`}>
-                          {item.title} (पूरा आलेख पढ़ें)
-                        </Link>
-                      ) : (
-                        <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
-                      )}
+                      <div className="hero-actions" style={{ paddingTop: 0 }}>
+                        {(item.content || '').trim() ? (
+                          <Link className="ledger-link" to={`/article/${item.id}`}>
+                            {item.title} (पूरा आलेख पढ़ें)
+                          </Link>
+                        ) : (
+                          <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
+                        )}
+                        {item.pdfUrl && (
+                          <Link className="ledger-link" to={`/read/article/${item.id}`}>
+                            PDF पढ़ें
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -187,13 +194,20 @@ export default function PublicationsPage() {
                     <td>{item.category}</td>
                     <td>{item.author}</td>
                     <td>
-                      {(item.content || '').trim() ? (
-                        <Link className="ledger-link" to={`/article/${item.id}`}>
-                          {item.article} (पूरा आलेख पढ़ें)
-                        </Link>
-                      ) : (
-                        <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
-                      )}
+                      <div className="hero-actions" style={{ paddingTop: 0 }}>
+                        {(item.content || '').trim() ? (
+                          <Link className="ledger-link" to={`/article/${item.id}`}>
+                            {item.article} (पूरा आलेख पढ़ें)
+                          </Link>
+                        ) : (
+                          <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
+                        )}
+                        {item.pdfUrl && (
+                          <Link className="ledger-link" to={`/read/repo/${item.id}`}>
+                            PDF पढ़ें
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -259,70 +273,108 @@ export default function PublicationsPage() {
             ))}
           </div>
 
-          <div className="table-wrap" id="lib-panel" role="tabpanel" aria-labelledby={`lib-tab-${libTab}`}>
+          <div id="lib-panel" role="tabpanel" aria-labelledby={`lib-tab-${libTab}`}>
             {libTab === 'books' && (
-              <table className="ledger-table">
-                <thead>
-                  <tr>
-                    <th>पुस्तक का नाम</th>
-                    <th>लेखक</th>
-                    <th>माह/ वर्ष</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {publicationsData.library.books.map((b) => (
-                    <tr key={b.id}>
-                      <td>{b.bookName}</td>
-                      <td>{b.author}</td>
-                      <td className="num">{b.monthYear}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="book-grid">
+                {publicationsData.library.books.map((b) => (
+                  <article className="book-card" key={b.id}>
+                    <div className="book-cover">
+                      {b.coverImage ? (
+                        <img
+                          className="book-cover-img"
+                          src={b.coverImage}
+                          alt={b.bookName}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="book-cover-fallback" aria-hidden="true">
+                          <span className="book-cover-title">{b.bookName}</span>
+                          <span className="book-cover-author">{b.author}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="book-body">
+                      <span className="ledger-index num">{b.monthYear}</span>
+                      <h3 className="book-title">{b.bookName}</h3>
+                      <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{b.author}</p>
+                      {b.pdfUrl && (
+                        <Link className="btn btn--primary" to={`/read/book/${b.id}`}>
+                          PDF पढ़ें (Read PDF)
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
 
             {libTab === 'magazines' && (
-              <table className="ledger-table">
-                <thead>
-                  <tr>
-                    <th>पत्रिका का नाम</th>
-                    <th>प्रकाशन</th>
-                    <th>माह/ वर्ष</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {publicationsData.library.magazines.map((m) => (
-                    <tr key={m.id}>
-                      <td>{m.magazineName}</td>
-                      <td>{m.publisher}</td>
-                      <td className="num">{m.monthYear}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="book-grid">
+                {publicationsData.library.magazines.map((m) => (
+                  <article className="book-card" key={m.id}>
+                    <div className="book-cover">
+                      {m.coverImage ? (
+                        <img
+                          className="book-cover-img"
+                          src={m.coverImage}
+                          alt={m.magazineName}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="book-cover-fallback" aria-hidden="true">
+                          <span className="book-cover-title">{m.magazineName}</span>
+                          <span className="book-cover-author">{m.publisher}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="book-body">
+                      <span className="ledger-index num">{m.monthYear}</span>
+                      <h3 className="book-title">{m.magazineName}</h3>
+                      <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{m.publisher}</p>
+                      {m.pdfUrl && (
+                        <Link className="btn btn--primary" to={`/read/magazine/${m.id}`}>
+                          PDF पढ़ें (Read PDF)
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
 
             {libTab === 'writings' && (
-              <table className="ledger-table">
-                <thead>
-                  <tr>
-                    <th>प्रकाशित लेख</th>
-                    <th>लेखक</th>
-                    <th>पुस्तक/पत्रिका का नाम</th>
-                    <th>माह/ वर्ष</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {publicationsData.library.publishedWritings.map((w) => (
-                    <tr key={w.id}>
-                      <td>{w.articleTitle}</td>
-                      <td>{w.author}</td>
-                      <td>{w.publicationName}</td>
-                      <td className="num">{w.monthYear}</td>
+              <div className="table-wrap">
+                <table className="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>प्रकाशित लेख</th>
+                      <th>लेखक</th>
+                      <th>पुस्तक/पत्रिका का नाम</th>
+                      <th>माह/ वर्ष</th>
+                      <th>पठन</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {publicationsData.library.publishedWritings.map((w) => (
+                      <tr key={w.id}>
+                        <td>{w.articleTitle}</td>
+                        <td>{w.author}</td>
+                        <td>{w.publicationName}</td>
+                        <td className="num">{w.monthYear}</td>
+                        <td>
+                          {w.pdfUrl ? (
+                            <Link className="ledger-link" to={`/read/writing/${w.id}`}>
+                              PDF पढ़ें
+                            </Link>
+                          ) : (
+                            <span className="muted">संदर्भ</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
 
@@ -440,15 +492,22 @@ export default function PublicationsPage() {
                         {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
                       </td>
                       <td>
-                        {hasFullContent ? (
-                          <Link className="ledger-link" to={`/newsletters/${item.id}`}>
-                            पूरा आलेख पढ़ें
-                          </Link>
-                        ) : (
-                          <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
-                            समूह में देखें
-                          </SmartLink>
-                        )}
+                        <div className="hero-actions" style={{ paddingTop: 0 }}>
+                          {hasFullContent ? (
+                            <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                              पूरा आलेख पढ़ें
+                            </Link>
+                          ) : (
+                            <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                              समूह में देखें
+                            </SmartLink>
+                          )}
+                          {item.pdfUrl && (
+                            <Link className="ledger-link" to={`/read/newsletter/${item.id}`}>
+                              PDF पढ़ें
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

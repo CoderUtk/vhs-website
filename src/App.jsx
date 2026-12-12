@@ -11,6 +11,7 @@ const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const VideosPage = lazy(() => import('./pages/VideosPage'));
 const NewslettersPage = lazy(() => import('./pages/NewslettersPage'));
 const ArticleReaderPage = lazy(() => import('./pages/ArticleReaderPage'));
+const PdfReaderPage = lazy(() => import('./pages/PdfReaderPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/newsletters" element={<NewslettersPage />} />
             <Route path="/newsletters/:id" element={<ArticleReaderPage />} />
             <Route path="/article/:id" element={<ArticleReaderPage />} />
+            <Route path="/read/:kind/:id" element={<PdfReaderPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

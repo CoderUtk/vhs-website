@@ -14,5 +14,11 @@
       "database_name": "vhs-cms-db",
       "database_id": "eb36959c-a900-4692-afc0-3a5c6d1ceb67"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "vhs-media"
+    }
   ]
 }

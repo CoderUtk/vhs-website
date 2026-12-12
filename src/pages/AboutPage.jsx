@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { useContent } from '../context/ContentContext';
+import { getInitials } from '../utils/mediaTools';
 import site from '../data/site.json';
 
 export default function AboutPage() {
+  const { about } = useContent();
   const credits = (
     <>
       Photographs:{' '}
@@ -22,7 +25,7 @@ export default function AboutPage() {
               </span>
             </h1>
             <p className="lead">{site.heroLead}</p>
-            <p className="muted">{site.about.founded}</p>
+            <p className="muted">{about.founded}</p>
             <div className="hero-actions">
               <a className="btn btn--primary" href="#committee">कार्य-समिति एवं पदाधिकारी</a>
               <a className="btn" href="#kamini-tribute">डॉ. कामिनी स्मृति सम्मान</a>
@@ -38,7 +41,7 @@ export default function AboutPage() {
         <div className="container">
           <h2 className="visually-hidden" id="mission-title">हमारा संकल्प</h2>
           <p className="statement">विदेशी भाषा के बंधन से मुक्त होकर जनभाषा और भारतीय भाषाओं के माध्यम से ही ज्ञान-विज्ञान, शिक्षा, रोजगार व संस्कृति का विकास संभव है।</p>
-          <p className="caption" style={{ marginTop: 'var(--space-lg)' }}>{site.about.community}</p>
+          <p className="caption" style={{ marginTop: 'var(--space-lg)' }}>{about.community}</p>
         </div>
       </section>
 
@@ -95,45 +98,51 @@ export default function AboutPage() {
             <p className="lead">वैश्विक हिंदी सम्मेलन का संचालन करने वाली केंद्रीय कार्य-समिति एवं मार्गदर्शक मंडल।</p>
           </div>
 
-          <div className="table-wrap">
-            <table className="ledger-table">
-              <thead>
-                <tr>
-                  <th>पद</th>
-                  <th>नाम एवं विवरण</th>
-                </tr>
-              </thead>
-              <tbody>
-                {site.about.executiveCommittee.map((member) => (
-                  <tr key={member.role}>
-                    <td>{member.role}</td>
-                    <td>{member.name}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="people-grid">
+            {(about.executiveCommittee || []).map((member, idx) => (
+              <article className="person-card" key={member.id || `${member.role}-${idx}`}>
+                <div className="person-media">
+                  {member.photo ? (
+                    <img
+                      className="person-avatar"
+                      src={member.photo}
+                      alt={member.name}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="person-initials" aria-hidden="true">
+                      {getInitials(member.name)}
+                    </span>
+                  )}
+                </div>
+                <div className="person-body">
+                  <span className="ledger-index">{member.role}</span>
+                  <h3 className="person-name">{member.name}</h3>
+                </div>
+              </article>
+            ))}
           </div>
 
           <ul className="ledger" style={{ marginTop: 'var(--space-2xl)' }}>
             <li className="ledger-row">
               <span className="ledger-index">मंडल 01</span>
               <span className="ledger-title">मार्गदर्शक मंडल</span>
-              <span className="ledger-desc">{site.about.mentors}</span>
+              <span className="ledger-desc">{about.mentors}</span>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">मंडल 02</span>
               <span className="ledger-title">सलाहकार मंडल</span>
-              <span className="ledger-desc">{site.about.advisors}</span>
+              <span className="ledger-desc">{about.advisors}</span>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">मंडल 03</span>
               <span className="ledger-title">वैश्विक समन्वयक</span>
-              <span className="ledger-desc">{site.about.globalCoordinators}</span>
+              <span className="ledger-desc">{about.globalCoordinators}</span>
             </li>
             <li className="ledger-row">
               <span className="ledger-index">मंडल 04</span>
               <span className="ledger-title">राष्ट्रीय समन्वयक</span>
-              <span className="ledger-desc">{site.about.nationalCoordinators}</span>
+              <span className="ledger-desc">{about.nationalCoordinators}</span>
             </li>
           </ul>
         </div>
@@ -143,14 +152,14 @@ export default function AboutPage() {
         <div className="container">
           <div className="section-head">
             <h2 id="kamini-title">
-              {site.about.kaminiTribute.title}{' '}
+              {about.kaminiTribute?.title}{' '}
               <span className="head-en" lang="en" translate="no">
                 Dr. Kamini Memorial Global Hindi Service Award
               </span>
             </h2>
             <p className="lead">संस्था की सह-संस्थापिका एवं व्यवस्था-प्रभारी डॉ. श्रीमती कामिनी गुप्ता की स्मृति में स्थापित सम्मान।</p>
           </div>
-          <p>{site.about.kaminiTribute.body}</p>
+          <p>{about.kaminiTribute?.body}</p>
         </div>
       </section>
 

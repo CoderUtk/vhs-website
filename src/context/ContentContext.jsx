@@ -5,6 +5,7 @@ import defaultPrograms from '../data/programs.json';
 import defaultRakshak from '../data/rakshak.json';
 import defaultGallery from '../data/gallery.json';
 import defaultNewsletters from '../data/newsletters.json';
+import defaultAbout from '../data/about.json';
 
 const DEFAULTS = {
   publications: defaultPublications,
@@ -13,6 +14,7 @@ const DEFAULTS = {
   rakshak: defaultRakshak,
   gallery: defaultGallery,
   newsletters: defaultNewsletters,
+  about: defaultAbout,
 };
 
 const ContentContext = createContext(null);

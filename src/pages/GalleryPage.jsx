@@ -141,6 +141,13 @@ export default function GalleryPage() {
                       <td>{item.category}</td>
                       <td>
                         <SmartLink className="ledger-link" to={item.link}>{item.headline}</SmartLink>
+                        {item.pdfUrl && (
+                          <div style={{ marginTop: '4px' }}>
+                            <Link className="ledger-link" to={`/read/cutting/${item.id}`}>
+                              PDF पढ़ें (View PDF)
+                            </Link>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}

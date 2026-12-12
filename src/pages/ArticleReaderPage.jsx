@@ -22,6 +22,7 @@ export default function ArticleReaderPage() {
         content: issue.content,
         backTo: '/newsletters',
         backLabel: 'सभी न्यूज़लेटर अंक',
+        pdfReaderTo: issue.pdfUrl ? `/read/newsletter/${issue.id}` : '',
         externalUrl: issue.url || newsletters.googleGroupUrl,
         externalLabel: 'गूगल समूह (hindimumbai) खोलें',
       };
@@ -39,6 +40,7 @@ export default function ArticleReaderPage() {
         content: latest.content,
         backTo: '/prakashan#samagri',
         backLabel: 'सामग्री एवं प्रकाशन',
+        pdfReaderTo: latest.pdfUrl ? `/read/article/${latest.id}` : '',
         externalUrl: hasExternal ? latest.link : newsletters.googleGroupUrl,
         externalLabel: hasExternal ? 'स्रोत लिंक खोलें' : 'गूगल समूह (hindimumbai) खोलें',
       };
@@ -55,6 +57,7 @@ export default function ArticleReaderPage() {
           content: repo.content,
           backTo: '/prakashan#bhandar',
           backLabel: 'प्रकाशित आलेख भंडार',
+          pdfReaderTo: repo.pdfUrl ? `/read/repo/${repo.id}` : '',
           externalUrl: hasExternal ? repo.link : newsletters.googleGroupUrl,
           externalLabel: hasExternal ? 'स्रोत लिंक खोलें' : 'गूगल समूह (hindimumbai) खोलें',
         };
@@ -108,6 +111,11 @@ export default function ArticleReaderPage() {
               <Link className="btn btn--primary" to={record.backTo}>
                 {record.backLabel}
               </Link>
+              {record.pdfReaderTo && (
+                <Link className="btn" to={record.pdfReaderTo}>
+                  PDF रूप में पढ़ें (View PDF)
+                </Link>
+              )}
               {record.externalUrl && (
                 <a
                   className="btn"

@@ -5,21 +5,36 @@ const SECTION_KEYS = new Set([
   'rakshak',
   'gallery',
   'newsletters',
+  'about',
 ]);
 
 const COOKIE_NAME = 'vhs_admin_session';
 const SESSION_MAX_AGE = 7 * 86400;
 const MAX_PAYLOAD_CHARS = 1800000;
+const MAX_STORAGE_BYTES = 1024 * 1024 * 1024; // 1 GB hard cap
+const MAX_PDF_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+const ALLOWED_MIME = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'application/pdf': 'pdf',
+};
 
 let schemaReady = false;
 
 async function ensureSchema(db) {
   if (schemaReady) return;
-  await db
-    .prepare(
+  await db.batch([
+    db.prepare(
       'CREATE TABLE IF NOT EXISTS cms_sections (section_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, updated_at TEXT NOT NULL)'
-    )
-    .run();
+    ),
+    db.prepare(
+      'CREATE TABLE IF NOT EXISTS media_assets (media_key TEXT PRIMARY KEY, filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL)'
+    ),
+  ]);
   schemaReady = true;
 }
 
@@ -139,6 +154,65 @@ function hasCsrfHeader(request) {
   return request.headers.get('X-Requested-With') === 'vhs-admin';
 }
 
+async function requireAdmin(request, env, { requireCsrf = true, requireMedia = false } = {}) {
+  if (requireCsrf && !hasCsrfHeader(request)) {
+    return jsonResponse({ ok: false, error: 'Missing CSRF header' }, 403);
+  }
+  if (!(await isAuthenticated(request, env))) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: 'D1 database binding missing' }, 503);
+  }
+  if (requireMedia && !env.MEDIA) {
+    return jsonResponse({ ok: false, error: 'R2 media bucket binding missing' }, 503);
+  }
+  return null;
+}
+
+async function getUsedBytes(db) {
+  const row = await db.prepare('SELECT COALESCE(SUM(size_bytes), 0) AS total FROM media_assets').first();
+  return Number(row?.total || 0);
+}
+
+async function getMediaLedger(db) {
+  const [assetsRes, sectionsRes] = await Promise.all([
+    db
+      .prepare(
+        'SELECT media_key, filename, mime_type, size_bytes, kind, created_at FROM media_assets ORDER BY created_at DESC'
+      )
+      .all(),
+    db.prepare('SELECT payload_json FROM cms_sections').all(),
+  ]);
+
+  const payloads = (sectionsRes.results || []).map((r) => r.payload_json || '');
+  let usedBytes = 0;
+  const items = (assetsRes.results || []).map((row) => {
+    const size = Number(row.size_bytes || 0);
+    usedBytes += size;
+    const url = `/api/media/${row.media_key}`;
+    const inUse = payloads.some((text) => text.includes(url));
+    return {
+      key: row.media_key,
+      url,
+      filename: row.filename,
+      mimeType: row.mime_type,
+      sizeBytes: size,
+      kind: row.kind,
+      createdAt: row.created_at,
+      inUse,
+    };
+  });
+
+  return { usedBytes, maxBytes: MAX_STORAGE_BYTES, items };
+}
+
+function randomHex(byteCount = 6) {
+  const bytes = new Uint8Array(byteCount);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -149,6 +223,42 @@ export default {
     }
 
     const isHttps = url.protocol === 'https:';
+
+    // Public R2 media delivery (supports Range requests for PDF.js streaming)
+    const mediaMatch = pathname.match(/^\/api\/media\/((?:images|pdfs)\/[a-zA-Z0-9._-]+)$/);
+    if (mediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (!env.MEDIA) {
+        return jsonResponse({ ok: false, error: 'Media storage unavailable' }, 503);
+      }
+      const key = mediaMatch[1];
+      const rangeHeader = request.headers.get('Range');
+      try {
+        const obj = await env.MEDIA.get(key, rangeHeader ? { range: request.headers } : undefined);
+        if (!obj) {
+          return new Response('Not found', { status: 404 });
+        }
+        const headers = new Headers();
+        headers.set('Content-Type', obj.httpMetadata?.contentType || 'application/octet-stream');
+        headers.set('Content-Disposition', 'inline');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Accept-Ranges', 'bytes');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+
+        let status = 200;
+        if (rangeHeader && obj.range && typeof obj.range.offset === 'number' && typeof obj.range.length === 'number') {
+          const end = obj.range.offset + obj.range.length - 1;
+          headers.set('Content-Range', `bytes ${obj.range.offset}-${end}/${obj.size}`);
+          headers.set('Content-Length', String(obj.range.length));
+          status = 206;
+        } else {
+          headers.set('Content-Length', String(obj.size));
+        }
+
+        return new Response(request.method === 'HEAD' ? null : obj.body, { status, headers });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || 'Media read failed' }, 500);
+      }
+    }
 
     if (pathname === '/api/content' && request.method === 'GET') {
       if (!env.DB) {
@@ -167,7 +277,7 @@ export default {
             sections[row.section_key] = JSON.parse(row.payload_json);
             updatedAt[row.section_key] = row.updated_at;
           } catch {
-            // Skip malformed row without failing remaining sections
+            // Skip malformed row cleanly
           }
         }
         return jsonResponse({ ok: true, sections, updatedAt });
@@ -218,21 +328,154 @@ export default {
       );
     }
 
+    if (pathname === '/api/admin/media' && request.method === 'GET') {
+      const denied = await requireAdmin(request, env, { requireCsrf: false, requireMedia: false });
+      if (denied) return denied;
+      try {
+        await ensureSchema(env.DB);
+        const ledger = await getMediaLedger(env.DB);
+        return jsonResponse({ ok: true, ...ledger });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || 'Media ledger query failed' }, 500);
+      }
+    }
+
+    if (pathname === '/api/admin/media/upload' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env, { requireCsrf: true, requireMedia: true });
+      if (denied) return denied;
+
+      let form;
+      try {
+        form = await request.formData();
+      } catch {
+        return jsonResponse({ ok: false, error: 'अमान्य multipart अपलोड (Invalid form data)' }, 400);
+      }
+
+      const file = form.get('file');
+      if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') {
+        return jsonResponse({ ok: false, error: 'कोई फ़ाइल प्राप्त नहीं हुई (Missing file)' }, 400);
+      }
+
+      const ext = ALLOWED_MIME[file.type];
+      if (!ext) {
+        return jsonResponse(
+          { ok: false, error: 'केवल JPG, PNG, WebP, GIF चित्र या PDF फ़ाइल मान्य है।' },
+          400
+        );
+      }
+
+      const isPdf = file.type === 'application/pdf';
+      const maxSingleBytes = isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
+      if (!file.size || file.size <= 0) {
+        return jsonResponse({ ok: false, error: 'खाली फ़ाइल अपलोड नहीं की जा सकती।' }, 400);
+      }
+      if (file.size > maxSingleBytes) {
+        return jsonResponse(
+          {
+            ok: false,
+            error: isPdf
+              ? 'एकल PDF का आकार 25 MB से अधिक नहीं होना चाहिए।'
+              : 'एकल चित्र का आकार 5 MB से अधिक नहीं होना चाहिए।',
+          },
+          413
+        );
+      }
+
+      try {
+        await ensureSchema(env.DB);
+        const used = await getUsedBytes(env.DB);
+        if (used + file.size > MAX_STORAGE_BYTES) {
+          return jsonResponse(
+            {
+              ok: false,
+              error: '1 GB भंडारण सीमा पूर्ण हो गई है। कृपया अनुपयोगी फ़ाइलें हटाएं। (1 GB storage limit reached)',
+            },
+            413
+          );
+        }
+
+        const key = `${isPdf ? 'pdfs' : 'images'}/${Date.now()}-${randomHex(6)}.${ext}`;
+        const kind = isPdf ? 'pdf' : 'image';
+        const safeName = (file.name || `${kind}.${ext}`).slice(0, 120);
+        const createdAt = new Date().toISOString();
+
+        const bytes = await file.arrayBuffer();
+        await env.MEDIA.put(key, bytes, {
+          httpMetadata: { contentType: file.type },
+        });
+        await env.DB.prepare(
+          'INSERT INTO media_assets (media_key, filename, mime_type, size_bytes, kind, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)'
+        )
+          .bind(key, safeName, file.type, file.size, kind, createdAt)
+          .run();
+
+        return jsonResponse({
+          ok: true,
+          key,
+          url: `/api/media/${key}`,
+          filename: safeName,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          kind,
+          createdAt,
+          usedBytes: used + file.size,
+          maxBytes: MAX_STORAGE_BYTES,
+        });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || 'Media upload failed' }, 500);
+      }
+    }
+
+    if (pathname === '/api/admin/media/cleanup' && request.method === 'POST') {
+      const denied = await requireAdmin(request, env, { requireCsrf: true, requireMedia: true });
+      if (denied) return denied;
+      try {
+        await ensureSchema(env.DB);
+        const ledger = await getMediaLedger(env.DB);
+        const unused = ledger.items.filter((item) => !item.inUse);
+        let freedBytes = 0;
+        for (const item of unused) {
+          await env.MEDIA.delete(item.key);
+          await env.DB.prepare('DELETE FROM media_assets WHERE media_key = ?1').bind(item.key).run();
+          freedBytes += item.sizeBytes;
+        }
+        const usedBytes = await getUsedBytes(env.DB);
+        return jsonResponse({
+          ok: true,
+          deletedCount: unused.length,
+          freedBytes,
+          usedBytes,
+          maxBytes: MAX_STORAGE_BYTES,
+        });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || 'Media cleanup failed' }, 500);
+      }
+    }
+
+    const adminMediaMatch = pathname.match(/^\/api\/admin\/media\/((?:images|pdfs)\/[a-zA-Z0-9._-]+)$/);
+    if (adminMediaMatch && request.method === 'DELETE') {
+      const denied = await requireAdmin(request, env, { requireCsrf: true, requireMedia: true });
+      if (denied) return denied;
+      const key = adminMediaMatch[1];
+      try {
+        await ensureSchema(env.DB);
+        await env.MEDIA.delete(key);
+        await env.DB.prepare('DELETE FROM media_assets WHERE media_key = ?1').bind(key).run();
+        const usedBytes = await getUsedBytes(env.DB);
+        return jsonResponse({ ok: true, usedBytes, maxBytes: MAX_STORAGE_BYTES });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || 'Media delete failed' }, 500);
+      }
+    }
+
     const contentMatch = pathname.match(/^\/api\/admin\/content\/([a-z]+)$/);
     if (contentMatch) {
       const sectionKey = contentMatch[1];
       if (!SECTION_KEYS.has(sectionKey)) {
         return jsonResponse({ ok: false, error: 'Unknown content section' }, 404);
       }
-      if (!hasCsrfHeader(request)) {
-        return jsonResponse({ ok: false, error: 'Missing CSRF header' }, 403);
-      }
-      if (!(await isAuthenticated(request, env))) {
-        return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
-      }
-      if (!env.DB) {
-        return jsonResponse({ ok: false, error: 'D1 database binding missing' }, 503);
-      }
+      const denied = await requireAdmin(request, env, { requireCsrf: true, requireMedia: false });
+      if (denied) return denied;
 
       if (request.method === 'PUT') {
         let body;
