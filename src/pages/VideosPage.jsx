@@ -4,9 +4,10 @@ import Layout from '../components/Layout';
 import VideoGallerySection from '../components/VideoGallerySection';
 import YouTubeIcon from '../components/YouTubeIcon';
 import { ThemeIcon } from '../components/ThemeIcon';
-import site from '../data/site.json';
+import { useContent } from '../context/ContentContext';
 
 export default function VideosPage() {
+  const { site } = useContent();
   return (
     <Layout>
       <section className="hero hero--banner" aria-labelledby="videos-page-title">

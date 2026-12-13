@@ -5,16 +5,31 @@ import {
   BookOpen01Icon,
   Calendar03Icon,
   Cancel01Icon,
+  Edit02Icon,
+  EyeIcon,
   Home01Icon,
   InformationCircleIcon,
   LockPasswordIcon,
+  Logout01Icon,
   Mail01Icon,
   Menu01Icon,
   Shield01Icon,
 } from '@hugeicons/core-free-icons';
 import YouTubeIcon from './YouTubeIcon';
 import { ThemeIcon } from './ThemeIcon';
-import site from '../data/site.json';
+import { useContent } from '../context/ContentContext';
+
+const ROUTE_TO_ADMIN_TAB = {
+  '/': 'site',
+  '/about': 'about',
+  '/karyakram': 'programs',
+  '/prakashan': 'publications',
+  '/bhasha-rakshak': 'rakshak',
+  '/gallery': 'gallery',
+  '/abhilekhagar': 'gallery',
+  '/videos': 'gallery',
+  '/newsletters': 'newsletters',
+};
 
 const NAV_ICONS = {
   '/': Home01Icon,
@@ -69,8 +84,11 @@ const ROUTE_META = {
 };
 
 export default function Layout({ children, credits, pageTitle }) {
+  const { site, adminSession, logoutAdmin } = useContent();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname, hash } = useLocation();
+  const isAdminRoute = pathname === '/admin';
+  const editTab = ROUTE_TO_ADMIN_TAB[pathname] || 'site';
 
   useEffect(() => {
     const meta = ROUTE_META[pathname] || ROUTE_META['/'];
@@ -137,7 +155,41 @@ export default function Layout({ children, credits, pageTitle }) {
         मुख्य सामग्री पर जाएं
       </a>
 
-      <header className="site-header">
+      {adminSession?.authenticated && (
+        <div className="admin-mode-bar" role="region" aria-label="व्यवस्थापक मोड सूचना (Admin Mode)">
+          <div className="container admin-mode-bar-inner">
+            <div className="admin-mode-badge">
+              <span className="admin-mode-dot" aria-hidden="true" />
+              <ThemeIcon icon={LockPasswordIcon} size={17} />
+              <span>व्यवस्थापक मोड सक्रिय (ADMIN MODE)</span>
+            </div>
+            <div className="admin-bar-actions">
+              {!isAdminRoute ? (
+                <>
+                  <Link className="admin-bar-btn admin-bar-btn--primary" to={`/admin?tab=${editTab}`}>
+                    <ThemeIcon icon={Edit02Icon} size={16} />
+                    <span>इस पृष्ठ को संपादित करें (Edit This Page)</span>
+                  </Link>
+                  <Link className="admin-bar-btn" to="/admin">
+                    <span>सभी अनुभाग (All Admin Sections)</span>
+                  </Link>
+                </>
+              ) : (
+                <Link className="admin-bar-btn admin-bar-btn--primary" to="/">
+                  <ThemeIcon icon={EyeIcon} size={16} />
+                  <span>लाइव वेबसाइट देखें (View Website)</span>
+                </Link>
+              )}
+              <button type="button" className="admin-bar-btn" onClick={logoutAdmin}>
+                <ThemeIcon icon={Logout01Icon} size={16} />
+                <span>लॉगआउट (Sign Out)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <header className={`site-header${adminSession?.authenticated ? ' site-header--below-admin' : ''}`}>
         <div className="container nav-bar">
           <Link className="brand" to="/" aria-label="वैश्विक हिंदी सम्मेलन मुख्य पृष्ठ">
             <span className="brand-mark brand-mark--animated keep-motion" data-slot="logo" data-alt="वैश्विक हिंदी सम्मेलन का प्रतीक चिह्न">

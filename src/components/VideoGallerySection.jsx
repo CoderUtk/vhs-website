@@ -4,10 +4,9 @@ import { Video01Icon } from '@hugeicons/core-free-icons';
 import YouTubeIcon from './YouTubeIcon';
 import { SectionIcon } from './ThemeIcon';
 import { useContent } from '../context/ContentContext';
-import site from '../data/site.json';
 
 export default function VideoGallerySection({ defaultShowAll = false, showHeading = true }) {
-  const { gallery: galleryData } = useContent();
+  const { site, gallery: galleryData } = useContent();
   const [showAllVideos, setShowAllVideos] = useState(defaultShowAll);
 
   const embeddedVideos = useMemo(

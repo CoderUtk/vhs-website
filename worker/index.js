@@ -1,4 +1,5 @@
 const SECTION_KEYS = new Set([
+  'site',
   'publications',
   'news',
   'programs',

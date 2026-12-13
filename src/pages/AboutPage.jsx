@@ -10,10 +10,9 @@ import Layout from '../components/Layout';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 import { getInitials } from '../utils/mediaTools';
-import site from '../data/site.json';
 
 export default function AboutPage() {
-  const { about } = useContent();
+  const { site, about } = useContent();
   const credits = (
     <>
       Photographs:{' '}
@@ -55,7 +54,10 @@ export default function AboutPage() {
       <section className="section band--paper fibre" aria-labelledby="mission-title">
         <div className="container">
           <h2 className="visually-hidden" id="mission-title">हमारा संकल्प</h2>
-          <p className="statement">विदेशी भाषा के बंधन से मुक्त होकर जनभाषा और भारतीय भाषाओं के माध्यम से ही ज्ञान-विज्ञान, शिक्षा, रोजगार व संस्कृति का विकास संभव है।</p>
+          <p className="statement">
+            {about.missionStatement ||
+              'विदेशी भाषा के बंधन से मुक्त होकर जनभाषा और भारतीय भाषाओं के माध्यम से ही ज्ञान-विज्ञान, शिक्षा, रोजगार व संस्कृति का विकास संभव है।'}
+          </p>
           <p className="caption" style={{ marginTop: 'var(--space-lg)' }}>{about.community}</p>
         </div>
       </section>
@@ -76,30 +78,18 @@ export default function AboutPage() {
           </div>
 
           <ul className="ledger">
-            <li className="ledger-row">
-              <span className="ledger-index">आधार 01</span>
-              <span className="ledger-title">हिंदी व राजभाषाओं का प्रसार</span>
-              <span className="ledger-desc">जनतांत्रिक मूल्यों के अनुरूप सरकारी व गैर-सरकारी सूचनाएं, सुविधाएं और सेवाएं जनभाषा में उपलब्ध कराना।</span>
-              <Link className="ledger-link" to="/karyakram#vhs">सम्मेलन कार्यक्रम</Link>
-            </li>
-            <li className="ledger-row">
-              <span className="ledger-index">आधार 02</span>
-              <span className="ledger-title">डिजिटल एवं भाषा प्रौद्योगिकी</span>
-              <span className="ledger-desc">ई-गवर्नेंस, डिजिटल-इंडिया, कंप्यूटर व मोबाइल पर देवनागरी व भारतीय लिपियों में कार्य का प्रशिक्षण।</span>
-              <Link className="ledger-link" to="/karyakram#indian-languages">भाषा कार्यक्रम</Link>
-            </li>
-            <li className="ledger-row">
-              <span className="ledger-index">आधार 03</span>
-              <span className="ledger-title">वैश्विक ई-संगोष्ठी एवं साहित्य</span>
-              <span className="ledger-desc">गूगल समूह और सोशल मीडिया पर हजारों प्रतिभागियों के साथ विमर्श, पुस्तकों तथा पत्रिकाओं का समन्वय।</span>
-              <Link className="ledger-link" to="/prakashan">प्रकाशन देखें</Link>
-            </li>
-            <li className="ledger-row">
-              <span className="ledger-index">आधार 04</span>
-              <span className="ledger-title">भाषा रक्षकों का परिचय एवं सम्मान</span>
-              <span className="ledger-desc">भारत भाषा प्रहरी, भाषा सेनानी, विश्वदूत, भाषा सेवी और प्रवासी हिंदी केंद्रों का सम्मान।</span>
-              <Link className="ledger-link" to="/bhasha-rakshak">रक्षक सूची</Link>
-            </li>
+            {(about.pillars || []).map((pillar) => (
+              <li className="ledger-row" key={pillar.id || pillar.index}>
+                <span className="ledger-index">{pillar.index}</span>
+                <span className="ledger-title">{pillar.title}</span>
+                <span className="ledger-desc">{pillar.description}</span>
+                {pillar.link && (
+                  <Link className="ledger-link" to={pillar.link}>
+                    {pillar.linkLabel || 'विवरण देखें'}
+                  </Link>
+                )}
+              </li>
+            ))}
           </ul>
         </div>
       </section>

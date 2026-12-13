@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Add01Icon,
   Archive01Icon,
   ArrowDown01Icon,
+  ArrowLeft01Icon,
   ArrowUp01Icon,
   BookOpen01Icon,
   Calendar03Icon,
-  CheckmarkCircle02Icon,
   CleanIcon,
   Delete02Icon,
   Edit02Icon,
@@ -17,7 +17,6 @@ import {
   Home01Icon,
   LockPasswordIcon,
   Login01Icon,
-  Logout01Icon,
   Mail01Icon,
   NewspaperIcon,
   RefreshIcon,
@@ -26,18 +25,79 @@ import {
 } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import MediaField from '../components/MediaField';
+import CategoryField from '../components/CategoryField';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 import { formatBytes } from '../utils/mediaTools';
 
 const ADMIN_TABS = [
-  { id: 'publications', label: 'आलेख एवं प्रकाशन', labelEn: 'Articles & Publications', icon: BookOpen01Icon },
-  { id: 'newsletters', label: 'गूगल समूह न्यूज़लेटर', labelEn: 'Google Groups Newsletters', icon: Mail01Icon },
-  { id: 'news', label: 'समाचार', labelEn: 'News', icon: NewspaperIcon },
-  { id: 'programs', label: 'कार्यक्रम', labelEn: 'Programs', icon: Calendar03Icon },
-  { id: 'rakshak', label: 'भाषा रक्षक', labelEn: 'Bhasha Rakshak', icon: Shield01Icon },
-  { id: 'about', label: 'पदाधिकारी एवं परिचय', labelEn: 'Committee & About', icon: UserGroupIcon },
-  { id: 'gallery', label: 'अभिलेखागार एवं वीडियो', labelEn: 'Gallery & Videos', icon: Archive01Icon },
+  {
+    id: 'site',
+    label: 'मुख्य पृष्ठ, संपर्क व लिंक',
+    labelEn: 'Home, Contact & Links',
+    desc: 'मुख्य शीर्षक, फोटो, संगठन संपर्क, यूट्यूब एवं विकिपीडिया लिंक संपादित करें।',
+    icon: Home01Icon,
+    getCount: () => 'मुख्य पृष्ठ व संपर्क',
+  },
+  {
+    id: 'publications',
+    label: 'आलेख एवं प्रकाशन',
+    labelEn: 'Articles, Books & Library',
+    desc: 'पुस्तकें, पत्रिकाएं, प्रकाशित लेख, नवीनतम आलेख, PDF एवं आवरण जोड़ें।',
+    icon: BookOpen01Icon,
+    getCount: (c) =>
+      `${(c.publications?.library?.books?.length || 0) + (c.publications?.latestArticles?.length || 0)}+ प्रविष्टियां`,
+  },
+  {
+    id: 'newsletters',
+    label: 'गूगल समूह न्यूज़लेटर',
+    labelEn: 'Google Groups Newsletters',
+    desc: 'ई-संगोष्ठी व मासिक न्यूज़लेटर अंक, पूर्ण पाठ, PDF तथा समूह लिंक।',
+    icon: Mail01Icon,
+    getCount: (c) => `${c.newsletters?.issues?.length || 0} अंक`,
+  },
+  {
+    id: 'news',
+    label: 'समाचार व विशेष अनुभाग',
+    labelEn: 'News & Spotlight',
+    desc: 'मुख्य पृष्ठ के भाषा समाचार एवं "भारतीय भाषा सेवी समाचारों में" अनुभाग।',
+    icon: NewspaperIcon,
+    getCount: (c) => `${c.news?.newsItems?.length || 0} समाचार`,
+  },
+  {
+    id: 'programs',
+    label: 'भाषा कार्यक्रम',
+    labelEn: 'Conferences & Programs',
+    desc: 'वैश्विक हिंदी सम्मेलन तथा भारतीय भाषाओं के कार्यक्रम जोड़ें व बदलें।',
+    icon: Calendar03Icon,
+    getCount: (c) =>
+      `${(c.programs?.vhsPrograms?.length || 0) + (c.programs?.indianLanguagePrograms?.length || 0)} कार्यक्रम`,
+  },
+  {
+    id: 'rakshak',
+    label: 'भारतीय भाषा रक्षक',
+    labelEn: 'Language Guardians',
+    desc: 'छहों सम्मान प्रभाग एवं भारत भाषा रक्षक परिचय व छायाचित्र।',
+    icon: Shield01Icon,
+    getCount: (c) => `${c.rakshak?.profiles?.length || 0} परिचय`,
+  },
+  {
+    id: 'about',
+    label: 'हमारे बारे में व पदाधिकारी',
+    labelEn: 'About, Pillars & Committee',
+    desc: 'संकल्प, चार आधार, कार्य-समिति पदाधिकारी फोटो, मंडल एवं स्मृति सम्मान।',
+    icon: UserGroupIcon,
+    getCount: (c) => `${c.about?.executiveCommittee?.length || 0} पदाधिकारी`,
+  },
+  {
+    id: 'gallery',
+    label: 'अभिलेखागार, चित्र व वीडियो',
+    labelEn: 'Archives, Press & Videos',
+    desc: 'यूट्यूब वीडियो, समाचार पत्र कतरन (PDF सहित) एवं चित्र दीर्घा।',
+    icon: Archive01Icon,
+    getCount: (c) =>
+      `${(c.gallery?.photos?.length || 0) + (c.gallery?.videos?.length || 0)} चित्र व वीडियो`,
+  },
 ];
 
 const SUB_TABS = {
@@ -97,7 +157,7 @@ const SUB_TABS = {
       subtitleKey: 'author',
       fields: [
         { key: 'subject', label: 'विषय (Subject)' },
-        { key: 'category', label: 'श्रेणी (Category)' },
+        { key: 'category', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'latestArticles' },
         { key: 'author', label: 'लेखक का नाम (Author)' },
         { key: 'date', label: 'दिनांक (Date, Optional)' },
         { key: 'title', label: 'आलेख शीर्षक (Article Title)' },
@@ -115,7 +175,7 @@ const SUB_TABS = {
       titleKey: 'article',
       subtitleKey: 'author',
       fields: [
-        { key: 'category', label: 'श्रेणी (Category)' },
+        { key: 'category', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'publishedRepository' },
         { key: 'author', label: 'लेखक (Author)' },
         { key: 'date', label: 'दिनांक (Date, Optional)' },
         { key: 'article', label: 'लेख शीर्षक (Article Title)' },
@@ -157,7 +217,7 @@ const SUB_TABS = {
       subtitleKey: 'tag',
       fields: [
         { key: 'tag', label: 'दिनांक / टैग (Date / Tag)' },
-        { key: 'meta', label: 'श्रेणी (Category)' },
+        { key: 'meta', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'news' },
         { key: 'title', label: 'समाचार शीर्षक (Headline)' },
         { key: 'description', label: 'विवरण (Description)', type: 'textarea' },
         { key: 'link', label: 'लिंक (URL or /path)' },
@@ -173,7 +233,7 @@ const SUB_TABS = {
       titleKey: 'title',
       subtitleKey: 'category',
       fields: [
-        { key: 'category', label: 'तिथि व स्थान (Date & Place)' },
+        { key: 'category', label: 'तिथि, स्थान या श्रेणी (Date, Place or Category)', type: 'categorySelect', catKey: 'vhsPrograms' },
         { key: 'title', label: 'कार्यक्रम नाम (Program Title)' },
         { key: 'description', label: 'विषय एवं उद्देश्य (Summary)', type: 'textarea' },
         { key: 'participants', label: 'सहभागिता व सम्मान (Participants)', type: 'textarea' },
@@ -187,7 +247,7 @@ const SUB_TABS = {
       titleKey: 'title',
       subtitleKey: 'category',
       fields: [
-        { key: 'category', label: 'श्रेणी (Category)' },
+        { key: 'category', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'indianLanguages' },
         { key: 'title', label: 'कार्यक्रम नाम (Program Title)' },
         { key: 'description', label: 'विवरण (Description)', type: 'textarea' },
         { key: 'participants', label: 'सहभागी (Participants)' },
@@ -210,6 +270,22 @@ const SUB_TABS = {
         { key: 'articleLink', label: 'आलेख लिंक (URL or /path)' },
       ],
     },
+    {
+      path: 'divisions',
+      label: 'छह रक्षक प्रभाग',
+      labelEn: 'Six Honor Divisions',
+      prefix: 'div',
+      titleKey: 'title',
+      subtitleKey: 'titleEn',
+      fields: [
+        { key: 'number', label: 'क्रमांक (Number, e.g. 01)' },
+        { key: 'title', label: 'हिंदी शीर्षक (Hindi Title)' },
+        { key: 'titleEn', label: 'अंग्रेजी नाम (English Subtitle)' },
+        { key: 'summary', label: 'सारांश (Summary)', type: 'textarea' },
+        { key: 'role', label: 'मुख्य भूमिका (Primary Role)' },
+        { key: 'slotNote', label: 'अभिलेख एवं प्रमुख नाम (Notable Names / Note)', type: 'textarea', rows: 3 },
+      ],
+    },
   ],
   about: [
     {
@@ -223,6 +299,21 @@ const SUB_TABS = {
         { key: 'role', label: 'पद (Role)' },
         { key: 'name', label: 'नाम एवं विवरण (Name)' },
         { key: 'photo', label: 'पदाधिकारी छायाचित्र (Portrait Photo)', type: 'mediaImage' },
+      ],
+    },
+    {
+      path: 'pillars',
+      label: 'संगठन के चार आधार',
+      labelEn: 'Foundational Pillars',
+      prefix: 'pillar',
+      titleKey: 'title',
+      subtitleKey: 'index',
+      fields: [
+        { key: 'index', label: 'क्रमांक लेबल (Index, e.g. आधार 01)' },
+        { key: 'title', label: 'आधार शीर्षक (Pillar Title)' },
+        { key: 'description', label: 'विवरण (Description)', type: 'textarea' },
+        { key: 'linkLabel', label: 'बटन / लिंक नाम (Link Label)' },
+        { key: 'link', label: 'लिंक (URL or /path)' },
       ],
     },
   ],
@@ -251,7 +342,7 @@ const SUB_TABS = {
       titleKey: 'headline',
       subtitleKey: 'category',
       fields: [
-        { key: 'category', label: 'श्रेणी (Category)' },
+        { key: 'category', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'pressCuttings' },
         { key: 'headline', label: 'समाचार / आलेख शीर्षक (Headline)', type: 'textarea' },
         { key: 'pdfUrl', label: 'प्रेस कतरन PDF (View-Only PDF, Optional)', type: 'mediaPdf' },
         { key: 'link', label: 'लिंक (URL or /path)' },
@@ -265,7 +356,7 @@ const SUB_TABS = {
       titleKey: 'title',
       subtitleKey: 'date',
       fields: [
-        { key: 'category', label: 'श्रेणी (Category)' },
+        { key: 'category', label: 'श्रेणी (Category)', type: 'categorySelect', catKey: 'photos' },
         { key: 'occasion', label: 'अवसर (Occasion)' },
         { key: 'date', label: 'दिनांक (Date)' },
         { key: 'location', label: 'स्थान (Location)' },
@@ -278,7 +369,7 @@ const SUB_TABS = {
 };
 
 function cloneData(val) {
-  return JSON.parse(JSON.stringify(val));
+  return JSON.parse(JSON.stringify(val || {}));
 }
 
 function getAtPath(obj, path) {
@@ -309,7 +400,7 @@ function buildEmptyItem(activeTab, subConfig, draft) {
   for (const field of subConfig.fields) {
     base[field.key] = field.type === 'checkbox' ? true : '';
   }
-  if (activeTab === 'rakshak') {
+  if (activeTab === 'rakshak' && subConfig.path === 'profiles') {
     const firstDiv = draft.divisions?.[0];
     if (firstDiv) {
       base.category = firstDiv.title;
@@ -335,16 +426,20 @@ function buildEmptyItem(activeTab, subConfig, draft) {
 
 export default function AdminPage() {
   const content = useContent();
-  const [authLoading, setAuthLoading] = useState(true);
-  const [authenticated, setAuthenticated] = useState(false);
-  const [configured, setConfigured] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editorRef = useRef(null);
+
+  const rawTab = searchParams.get('tab');
+  const activeTab = ADMIN_TABS.some((t) => t.id === rawTab) ? rawTab : null;
+  const activeTabMeta = ADMIN_TABS.find((t) => t.id === activeTab) || null;
+
+  const { authenticated, loading: authLoading, configured } = content.adminSession;
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [submittingLogin, setSubmittingLogin] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('publications');
   const [subTabIndex, setSubTabIndex] = useState(0);
-  const [draft, setDraft] = useState(() => cloneData(content.publications));
+  const [draft, setDraft] = useState(() => (activeTab ? cloneData(content[activeTab]) : null));
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -356,6 +451,7 @@ export default function AdminPage() {
     items: [],
   });
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [storageExpanded, setStorageExpanded] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
 
   const refreshMedia = useCallback(async () => {
@@ -376,51 +472,53 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch('/api/admin/session', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (active) {
-            const isAuthed = Boolean(data.authenticated);
-            setAuthenticated(isAuthed);
-            setConfigured(Boolean(data.configured));
-            if (isAuthed) refreshMedia();
-          }
-        }
-      } catch {
-        // Ignore network errors cleanly
-      } finally {
-        if (active) setAuthLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [refreshMedia]);
+    if (authenticated) {
+      refreshMedia();
+    }
+  }, [authenticated, refreshMedia]);
 
   useEffect(() => {
-    if (!dirty) {
+    if (activeTab && !dirty) {
       setDraft(cloneData(content[activeTab]));
+    } else if (!activeTab) {
+      setDraft(null);
     }
   }, [content, activeTab, dirty]);
 
-  const handleSelectTab = (tabId) => {
-    if (dirty && !window.confirm('वर्तमान बदलाव सहेजे नहीं गए हैं। बिना सहेजे अन्य विभाग खोलें? (Switch tab without saving?)')) {
+  const navigateSection = (nextTabId) => {
+    if (nextTabId === activeTab) return;
+    if (
+      dirty &&
+      !window.confirm(
+        'वर्तमान बदलाव सहेजे नहीं गए हैं। बिना सहेजे बाहर निकलें? (Leave without saving changes?)'
+      )
+    ) {
       return;
     }
-    setActiveTab(tabId);
     setSubTabIndex(0);
     setSelectedIndex(0);
     setDirty(false);
     setStatusMessage(null);
-    setDraft(cloneData(content[tabId]));
+    if (nextTabId) {
+      setDraft(cloneData(content[nextTabId]));
+      setSearchParams({ tab: nextTabId });
+    } else {
+      setDraft(null);
+      setSearchParams({});
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleSelectSubTab = (idx) => {
     setSubTabIndex(idx);
     setSelectedIndex(0);
+  };
+
+  const handleSelectItem = (idx) => {
+    setSelectedIndex(idx);
+    if (window.innerWidth <= 960 && editorRef.current) {
+      editorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleLogin = async (e) => {
@@ -438,29 +536,16 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setLoginError(data?.error || 'लॉगिन विफल रहा।');
+        setLoginError(data?.error || 'लॉगिन विफल रहा (Invalid password).');
         return;
       }
-      setAuthenticated(true);
+      content.setAdminAuthenticated(true);
       setPassword('');
       await Promise.all([content.refreshContent(), refreshMedia()]);
     } catch {
-      setLoginError('सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।');
+      setLoginError('सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें। (Network error)');
     } finally {
       setSubmittingLogin(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'vhs-admin' },
-      });
-    } finally {
-      setAuthenticated(false);
-      setDirty(false);
-      setStatusMessage(null);
     }
   };
 
@@ -470,12 +555,13 @@ export default function AdminPage() {
     setStatusMessage(null);
   };
 
-  const subTabs = SUB_TABS[activeTab];
-  const activeSubTab = subTabs[subTabIndex] || subTabs[0];
-  const currentList = getAtPath(draft, activeSubTab.path) || [];
+  const subTabs = activeTab ? SUB_TABS[activeTab] || [] : [];
+  const activeSubTab = subTabs[subTabIndex] || subTabs[0] || null;
+  const currentList = activeSubTab && draft ? getAtPath(draft, activeSubTab.path) || [] : [];
   const activeItem = currentList[selectedIndex] || null;
 
   const handleAddItem = () => {
+    if (!activeSubTab || !draft) return;
     const newItem = buildEmptyItem(activeTab, activeSubTab, draft);
     updateDraft((prev) => {
       const prevList = getAtPath(prev, activeSubTab.path) || [];
@@ -485,6 +571,7 @@ export default function AdminPage() {
   };
 
   const handleDeleteItem = (idx) => {
+    if (!activeSubTab) return;
     updateDraft((prev) => {
       const prevList = getAtPath(prev, activeSubTab.path) || [];
       const nextList = prevList.filter((_, i) => i !== idx);
@@ -494,6 +581,7 @@ export default function AdminPage() {
   };
 
   const handleMoveItem = (idx, dir) => {
+    if (!activeSubTab) return;
     const target = idx + dir;
     if (target < 0 || target >= currentList.length) return;
     updateDraft((prev) => {
@@ -506,6 +594,7 @@ export default function AdminPage() {
   };
 
   const handleItemFieldChange = (fieldKey, rawVal, fieldMeta = null) => {
+    if (!activeSubTab) return;
     updateDraft((prev) => {
       const prevList = [...(getAtPath(prev, activeSubTab.path) || [])];
       const existing = { ...prevList[selectedIndex] };
@@ -526,7 +615,29 @@ export default function AdminPage() {
     });
   };
 
+  const handleAddCategory = (catKey, categoryName) => {
+    if (!catKey || !categoryName) return;
+    updateDraft((prev) => {
+      const existingCats = prev.categories?.[catKey] || [];
+      const merged = Array.from(new Set([...existingCats, categoryName]));
+      return {
+        ...prev,
+        categories: {
+          ...(prev.categories || {}),
+          [catKey]: merged,
+        },
+      };
+    });
+  };
+
+  const getCategoryOptions = (field) => {
+    const saved = draft?.categories?.[field.catKey] || [];
+    const fromItems = currentList.map((item) => item?.[field.key]).filter(Boolean);
+    return Array.from(new Set([...fromItems, ...saved]));
+  };
+
   const handleSaveSection = async () => {
+    if (!activeTab || !draft) return;
     setSaving(true);
     setStatusMessage(null);
     try {
@@ -540,12 +651,12 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (res.status === 401) {
-        setAuthenticated(false);
-        setLoginError('सत्र समाप्त हो गया। कृपया पुनः लॉगिन करें।');
+        content.setAdminAuthenticated(false);
+        setLoginError('सत्र समाप्त हो गया। कृपया पुनः लॉगिन करें। (Session expired)');
         return;
       }
       if (!res.ok) {
-        setStatusMessage({ type: 'error', text: data?.error || 'सहेजने में त्रुटि हुई।' });
+        setStatusMessage({ type: 'error', text: data?.error || 'सहेजने में त्रुटि हुई (Save failed).' });
         return;
       }
       setDirty(false);
@@ -555,14 +666,19 @@ export default function AdminPage() {
         text: 'परिवर्तन सफलतापूर्वक सहेजे गए और वेबसाइट पर लाइव प्रकाशित हो गए। (Saved & Published Live)',
       });
     } catch {
-      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका।' });
+      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका (Network error).' });
     } finally {
       setSaving(false);
     }
   };
 
   const handleResetSection = async () => {
-    if (!window.confirm('क्या आप इस अनुभाग को मूल डिफ़ॉल्ट डेटा पर पुनर्स्थापित करना चाहते हैं? (Restore default data for this section?)')) {
+    if (!activeTab) return;
+    if (
+      !window.confirm(
+        'क्या आप इस अनुभाग को मूल डिफ़ॉल्ट डेटा पर पुनर्स्थापित करना चाहते हैं? (Restore default data for this section?)'
+      )
+    ) {
       return;
     }
     setSaving(true);
@@ -617,7 +733,13 @@ export default function AdminPage() {
   };
 
   const handleDeleteMediaItem = async (key) => {
-    if (!window.confirm('यह फ़ाइल R2 भंडारण से स्थायी रूप से हटाई जाएगी। आगे बढ़ें? (Permanently delete this file?)')) return;
+    if (
+      !window.confirm(
+        'यह फ़ाइल R2 भंडारण से स्थायी रूप से हटाई जाएगी। आगे बढ़ें? (Permanently delete this file?)'
+      )
+    ) {
+      return;
+    }
     setMediaBusy(true);
     try {
       const res = await fetch(`/api/admin/media/${key}`, {
@@ -633,6 +755,22 @@ export default function AdminPage() {
   const usedPercent = Math.min(100, (mediaState.usedBytes / (mediaState.maxBytes || 1)) * 100);
   const unusedCount = mediaState.items.filter((i) => !i.inUse).length;
 
+  const renderSaveFooter = () => (
+    <div className="admin-form-footer">
+      <button
+        type="button"
+        className="btn btn--primary"
+        onClick={handleSaveSection}
+        disabled={saving}
+      >
+        <ThemeIcon icon={FloppyDiskIcon} size={18} />
+        <span>
+          {saving ? 'सहेजा जा रहा है… (Saving…)' : 'सहेजें और प्रकाशित करें (Save & Publish)'}
+        </span>
+      </button>
+    </div>
+  );
+
   return (
     <Layout>
       <section className="hero hero--banner" aria-labelledby="admin-title">
@@ -644,14 +782,20 @@ export default function AdminPage() {
                 <span>व्यवस्थापक सामग्री प्रबंधन</span>
               </span>
               <span className="head-en" lang="en" translate="no">
-                Admin Login &amp; Live Content Manager
+                {activeTabMeta
+                  ? `${activeTabMeta.label} (${activeTabMeta.labelEn})`
+                  : 'Admin Dashboard & Live Content Manager'}
               </span>
             </h1>
             <p className="lead">
-              लेख, पुस्तक आवरण, व्यक्ति छायाचित्र, PDF प्रलेख, गूगल समूह न्यूज़लेटर, समाचार, कार्यक्रम एवं वीडियो दीर्घा को सीधे ऑनलाइन जोड़ें व संपादित करें।
+              {activeTabMeta
+                ? activeTabMeta.desc
+                : 'किसी भी अनुभाग पर क्लिक करें और सीधे संपादन पृष्ठ पर जाएं। सभी परिवर्तन तुरंत वेबसाइट पर प्रकाशित होते हैं।'}
             </p>
             <p className="admin-lead-en" lang="en" translate="no">
-              Manage articles, book covers, member portraits, PDFs, newsletters, news, programs, gallery photos, and YouTube videos directly online.
+              {activeTabMeta
+                ? 'Edit fields below and click Save & Publish to update the live website.'
+                : 'Click any section below to open its focused editor directly without scrolling.'}
             </p>
           </div>
         </div>
@@ -713,47 +857,48 @@ export default function AdminPage() {
                 </div>
               </form>
             </div>
-          ) : (
+          ) : !activeTab || !draft ? (
             <div>
-              <div className="admin-toolbar">
-                <div className="inline-icon-link">
-                  <ThemeIcon icon={CheckmarkCircle02Icon} size={18} />
-                  <strong>सक्रिय व्यवस्थापक सत्र (Active Admin Session)</strong>
-                  {dirty && <span className="admin-dirty"> (सहेजना शेष / Unsaved changes)</span>}
+              {statusMessage && (
+                <div
+                  className={`admin-status ${statusMessage.type === 'error' ? 'admin-status--error' : 'admin-status--success'}`}
+                  role="status"
+                  style={{ marginBottom: 'var(--space-lg)' }}
+                >
+                  {statusMessage.text}
                 </div>
-                <div className="hero-actions">
-                  {content.customizedKeys[activeTab] && (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={handleResetSection}
-                      disabled={saving}
-                    >
-                      <ThemeIcon icon={RefreshIcon} size={17} />
-                      <span>मूल डेटा पुनर्स्थापित करें (Reset Default)</span>
-                    </button>
-                  )}
+              )}
+
+              <span className="admin-step-label">
+                चरण 1: संपादित करने के लिए अनुभाग चुनें (Step 1: Choose a section to edit)
+              </span>
+
+              <div className="admin-dashboard-grid">
+                {ADMIN_TABS.map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    className="btn btn--primary"
-                    onClick={handleSaveSection}
-                    disabled={saving}
+                    className="admin-dash-card"
+                    onClick={() => navigateSection(tab.id)}
                   >
-                    <ThemeIcon icon={FloppyDiskIcon} size={17} />
-                    <span>{saving ? 'सहेजा जा रहा है… (Saving…)' : 'सहेजें और प्रकाशित करें (Save & Publish)'}</span>
+                    <SectionIcon icon={tab.icon} size={22} />
+                    <span className="admin-dash-body">
+                      <span className="admin-dash-title">{tab.label}</span>
+                      <span className="admin-dash-en" lang="en" translate="no">
+                        {tab.labelEn}
+                      </span>
+                      <span className="admin-dash-desc">{tab.desc}</span>
+                      <span className="admin-dash-meta">{tab.getCount(content)}</span>
+                    </span>
                   </button>
-                  <button type="button" className="btn" onClick={handleLogout}>
-                    <ThemeIcon icon={Logout01Icon} size={17} />
-                    <span>लॉगआउट (Sign Out)</span>
-                  </button>
-                </div>
+                ))}
               </div>
 
-              <div className="admin-card" style={{ marginBottom: 'var(--space-lg)' }}>
+              <div className="admin-card" style={{ marginTop: 'var(--space-2xl)' }}>
                 <div className="media-quota-head">
                   <div className="inline-icon-link">
                     <ThemeIcon icon={HardDriveIcon} size={18} />
-                    <strong>R2 मीडिया भंडारण सीमा (Hard 1 GB Storage Cap): </strong>
+                    <strong>फ़ाइल एवं चित्र भंडारण (File Storage Cap): </strong>
                     <span className="num">
                       {formatBytes(mediaState.usedBytes)} / 1024 MB ({usedPercent.toFixed(1)}%)
                     </span>
@@ -773,62 +918,130 @@ export default function AdminPage() {
                     <button
                       type="button"
                       className="btn"
-                      onClick={() => setMediaOpen((prev) => !prev)}
+                      onClick={() => setStorageExpanded((prev) => !prev)}
                     >
                       <ThemeIcon icon={FolderLibraryIcon} size={17} />
                       <span>
-                        {mediaOpen
-                          ? 'मीडिया सूची बंद करें (Close List)'
-                          : `सभी अपलोड फ़ाइलें (All Files: ${mediaState.items.length})`}
+                        {storageExpanded
+                          ? 'भंडारण विवरण छुपाएं (Hide Storage)'
+                          : `भंडारण प्रबंधित करें (Manage Files: ${mediaState.items.length})`}
                       </span>
                     </button>
                   </div>
                 </div>
-                <div className="media-quota-track" aria-label="भंडारण उपयोग प्रतिशत (Storage usage)">
-                  <div className="media-quota-fill" style={{ width: `${Math.max(1, usedPercent)}%` }} />
-                </div>
 
-                {mediaOpen && (
-                  <div className="table-wrap" style={{ marginTop: 'var(--space-md)' }}>
-                    <table className="ledger-table">
-                      <thead>
-                        <tr>
-                          <th>फ़ाइल नाम (File Name)</th>
-                          <th>प्रकार (Type)</th>
-                          <th>आकार (Size)</th>
-                          <th>स्थिति (Status)</th>
-                          <th>क्रिया (Action)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {mediaState.items.map((item) => (
-                          <tr key={item.key}>
-                            <td>{item.filename}</td>
-                            <td>{item.kind === 'pdf' ? 'PDF' : 'चित्र (Image)'}</td>
-                            <td className="num">{formatBytes(item.sizeBytes)}</td>
-                            <td>{item.inUse ? 'उपयोग में (In Use)' : 'अनुपयोगी (Unused)'}</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="table-action admin-delete-btn inline-icon-link"
-                                disabled={mediaBusy}
-                                onClick={() => handleDeleteMediaItem(item.key)}
-                              >
-                                <ThemeIcon icon={Delete02Icon} size={15} />
-                                <span>हटाएं (Delete)</span>
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                        {!mediaState.items.length && (
+                {storageExpanded && (
+                  <div style={{ marginTop: 'var(--space-md)' }}>
+                    <div className="media-quota-track" aria-label="भंडारण उपयोग प्रतिशत (Storage usage)">
+                      <div className="media-quota-fill" style={{ width: `${Math.max(1, usedPercent)}%` }} />
+                    </div>
+                    <div className="table-wrap" style={{ marginTop: 'var(--space-md)' }}>
+                      <table className="ledger-table">
+                        <thead>
                           <tr>
-                            <td colSpan={5}>अभी कोई मीडिया फ़ाइल अपलोड नहीं है। (No media files uploaded yet.)</td>
+                            <th>फ़ाइल नाम (File Name)</th>
+                            <th>प्रकार (Type)</th>
+                            <th>आकार (Size)</th>
+                            <th>स्थिति (Status)</th>
+                            <th>क्रिया (Action)</th>
                           </tr>
-                        )}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {mediaState.items.map((item) => (
+                            <tr key={item.key}>
+                              <td>{item.filename}</td>
+                              <td>{item.kind === 'pdf' ? 'PDF' : 'चित्र (Image)'}</td>
+                              <td className="num">{formatBytes(item.sizeBytes)}</td>
+                              <td>{item.inUse ? 'उपयोग में (In Use)' : 'अनुपयोगी (Unused)'}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="table-action admin-delete-btn inline-icon-link"
+                                  disabled={mediaBusy}
+                                  onClick={() => handleDeleteMediaItem(item.key)}
+                                >
+                                  <ThemeIcon icon={Delete02Icon} size={15} />
+                                  <span>हटाएं (Delete)</span>
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                          {!mediaState.items.length && (
+                            <tr>
+                              <td colSpan={5}>
+                                अभी कोई मीडिया फ़ाइल अपलोड नहीं है। (No media files uploaded yet.)
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="admin-section-bar">
+                <div className="admin-section-left">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => navigateSection(null)}
+                  >
+                    <ThemeIcon icon={ArrowLeft01Icon} size={18} />
+                    <span>सभी अनुभाग (All Sections)</span>
+                  </button>
+                  <div>
+                    <strong style={{ fontSize: 'var(--text-lg)' }}>
+                      {activeTabMeta?.label} ({activeTabMeta?.labelEn})
+                    </strong>
+                    {dirty && (
+                      <span className="admin-dirty"> (सहेजना शेष / Unsaved changes)</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="admin-section-right">
+                  <select
+                    aria-label="सीधे अन्य अनुभाग पर जाएं (Switch Section)"
+                    className="admin-select admin-switcher-select"
+                    value={activeTab}
+                    onChange={(e) => navigateSection(e.target.value)}
+                  >
+                    {ADMIN_TABS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label} ({t.labelEn})
+                      </option>
+                    ))}
+                  </select>
+
+                  {content.customizedKeys[activeTab] && (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={handleResetSection}
+                      disabled={saving}
+                    >
+                      <ThemeIcon icon={RefreshIcon} size={17} />
+                      <span>मूल डेटा (Reset Default)</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={handleSaveSection}
+                    disabled={saving}
+                  >
+                    <ThemeIcon icon={FloppyDiskIcon} size={17} />
+                    <span>
+                      {saving
+                        ? 'सहेजा जा रहा है… (Saving…)'
+                        : 'सहेजें और प्रकाशित करें (Save & Publish)'}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               {statusMessage && (
@@ -841,26 +1054,173 @@ export default function AdminPage() {
                 </div>
               )}
 
-              <div className="admin-nav-grid" role="tablist" aria-label="सामग्री अनुभाग (Content Sections)">
-                {ADMIN_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    className="admin-nav-tab"
-                    aria-selected={activeTab === tab.id}
-                    onClick={() => handleSelectTab(tab.id)}
-                  >
-                    <ThemeIcon icon={tab.icon} size={18} />
-                    <span className="admin-nav-text">
-                      <span className="admin-nav-hi">{tab.label}</span>
-                      <span className="admin-nav-en" lang="en" translate="no">
-                        {tab.labelEn}
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {activeTab === 'site' && (
+                <div className="admin-form">
+                  <div className="admin-card">
+                    <h3>मुख्य पृष्ठ व संस्था परिचय (Home Hero &amp; Identity)</h3>
+                    <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
+                      <div className="grid-2">
+                        <div className="admin-field">
+                          <label htmlFor="site-org-name">संस्था नाम (Organization Hindi Name)</label>
+                          <input
+                            id="site-org-name"
+                            className="admin-input"
+                            type="text"
+                            value={draft.orgName || ''}
+                            onChange={(e) => updateDraft((p) => ({ ...p, orgName: e.target.value }))}
+                          />
+                        </div>
+                        <div className="admin-field">
+                          <label htmlFor="site-org-en">अंग्रेजी नाम (English Name)</label>
+                          <input
+                            id="site-org-en"
+                            className="admin-input"
+                            type="text"
+                            value={draft.orgNameEn || ''}
+                            onChange={(e) => updateDraft((p) => ({ ...p, orgNameEn: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="admin-field">
+                        <label htmlFor="site-hero-headline">मुख्य शीर्षक (Hero Headline)</label>
+                        <input
+                          id="site-hero-headline"
+                          className="admin-input"
+                          type="text"
+                          value={draft.heroHeadline || ''}
+                          onChange={(e) => updateDraft((p) => ({ ...p, heroHeadline: e.target.value }))}
+                        />
+                      </div>
+
+                      <div className="admin-field">
+                        <label htmlFor="site-hero-lead">मुख्य पृष्ठ परिचय वाक्य (Hero Introduction)</label>
+                        <textarea
+                          id="site-hero-lead"
+                          className="admin-textarea"
+                          rows={3}
+                          value={draft.heroLead || ''}
+                          onChange={(e) => updateDraft((p) => ({ ...p, heroLead: e.target.value }))}
+                        />
+                      </div>
+
+                      <div className="admin-field">
+                        <label htmlFor="site-short-desc">पादलेख संक्षिप्त परिचय (Footer Description)</label>
+                        <textarea
+                          id="site-short-desc"
+                          className="admin-textarea"
+                          rows={2}
+                          value={draft.shortDesc || ''}
+                          onChange={(e) => updateDraft((p) => ({ ...p, shortDesc: e.target.value }))}
+                        />
+                      </div>
+
+                      <MediaField
+                        id="site-hero-img"
+                        label="मुख्य पृष्ठ चित्र (Home Hero Photograph)"
+                        type="image"
+                        value={draft.heroImage?.src || ''}
+                        mediaItems={mediaState.items}
+                        onUploaded={refreshMedia}
+                        onChange={(nextUrl) =>
+                          updateDraft((p) => ({
+                            ...p,
+                            heroImage: { ...(p.heroImage || {}), src: nextUrl },
+                          }))
+                        }
+                      />
+
+                      <div className="admin-field">
+                        <label htmlFor="site-hero-caption">मुख्य चित्र विवरण (Hero Photo Caption)</label>
+                        <input
+                          id="site-hero-caption"
+                          className="admin-input"
+                          type="text"
+                          value={draft.heroImage?.caption || ''}
+                          onChange={(e) =>
+                            updateDraft((p) => ({
+                              ...p,
+                              heroImage: { ...(p.heroImage || {}), caption: e.target.value },
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="admin-card">
+                    <h3>संपर्क एवं आधिकारिक लिंक (Contact &amp; Official Links)</h3>
+                    <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
+                      <div className="grid-2">
+                        <div className="admin-field">
+                          <label htmlFor="site-contact-addr">कार्यक्षेत्र / पता (Address)</label>
+                          <input
+                            id="site-contact-addr"
+                            className="admin-input"
+                            type="text"
+                            value={draft.contact?.address || ''}
+                            onChange={(e) =>
+                              updateDraft((p) => ({
+                                ...p,
+                                contact: { ...(p.contact || {}), address: e.target.value },
+                              }))
+                            }
+                          />
+                        </div>
+                        <div className="admin-field">
+                          <label htmlFor="site-contact-phone">ईमेल व दूरभाष (Email &amp; Phone)</label>
+                          <input
+                            id="site-contact-phone"
+                            className="admin-input"
+                            type="text"
+                            value={draft.contact?.emailPhone || ''}
+                            onChange={(e) =>
+                              updateDraft((p) => ({
+                                ...p,
+                                contact: { ...(p.contact || {}), emailPhone: e.target.value },
+                              }))
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid-3">
+                        <div className="admin-field">
+                          <label htmlFor="site-yt-url">यूट्यूब चैनल लिंक (YouTube URL)</label>
+                          <input
+                            id="site-yt-url"
+                            className="admin-input"
+                            type="url"
+                            value={draft.youtubeUrl || ''}
+                            onChange={(e) => updateDraft((p) => ({ ...p, youtubeUrl: e.target.value }))}
+                          />
+                        </div>
+                        <div className="admin-field">
+                          <label htmlFor="site-yt-handle">यूट्यूब हैंडल (YouTube Handle)</label>
+                          <input
+                            id="site-yt-handle"
+                            className="admin-input"
+                            type="text"
+                            value={draft.youtubeHandle || ''}
+                            onChange={(e) => updateDraft((p) => ({ ...p, youtubeHandle: e.target.value }))}
+                          />
+                        </div>
+                        <div className="admin-field">
+                          <label htmlFor="site-wiki-url">विकिपीडिया लिंक (Wikipedia URL)</label>
+                          <input
+                            id="site-wiki-url"
+                            className="admin-input"
+                            type="url"
+                            value={draft.wikipediaUrl || ''}
+                            onChange={(e) => updateDraft((p) => ({ ...p, wikipediaUrl: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    {renderSaveFooter()}
+                  </div>
+                </div>
+              )}
 
               {activeTab === 'publications' && (
                 <div className="admin-card" style={{ marginBottom: 'var(--space-lg)' }}>
@@ -895,7 +1255,7 @@ export default function AdminPage() {
                       />
                     </div>
                     <div className="admin-field">
-                      <label htmlFor="nl-sub-email">सदस्यता ईमेल (Subscribe Email, वैकल्पिक)</label>
+                      <label htmlFor="nl-sub-email">सदस्यता ईमेल (Subscribe Email, Optional)</label>
                       <input
                         id="nl-sub-email"
                         className="admin-input"
@@ -981,250 +1341,330 @@ export default function AdminPage() {
                       />
                     </div>
                   </div>
+                  <div className="admin-field" style={{ marginTop: 'var(--space-md)' }}>
+                    <label htmlFor="about-mission">संस्था संकल्प वाक्य (Mission Statement)</label>
+                    <textarea
+                      id="about-mission"
+                      className="admin-textarea"
+                      rows={2}
+                      value={draft.missionStatement || ''}
+                      onChange={(e) =>
+                        updateDraft((prev) => ({ ...prev, missionStatement: e.target.value }))
+                      }
+                    />
+                  </div>
                 </div>
               )}
 
               {subTabs.length > 1 && (
-                <div className="admin-subtabs" role="tablist" aria-label="उप-अनुभाग (Sub-sections)">
-                  {subTabs.map((sub, idx) => (
-                    <button
-                      key={sub.path}
-                      type="button"
-                      role="tab"
-                      className="admin-subtab"
-                      aria-selected={subTabIndex === idx}
-                      onClick={() => handleSelectSubTab(idx)}
-                    >
-                      <span>{sub.label}</span>
-                      {sub.labelEn && (
-                        <span className="admin-sub-en" lang="en" translate="no">({sub.labelEn})</span>
-                      )}
-                    </button>
-                  ))}
+                <div style={{ marginBottom: 'var(--space-md)' }}>
+                  <span className="admin-step-label">
+                    उप-अनुभाग चुनें (Select Sub-section)
+                  </span>
+                  <div className="admin-subtabs" role="tablist" aria-label="उप-अनुभाग (Sub-sections)">
+                    {subTabs.map((sub, idx) => (
+                      <button
+                        key={sub.path}
+                        type="button"
+                        role="tab"
+                        className="admin-subtab"
+                        aria-selected={subTabIndex === idx}
+                        onClick={() => handleSelectSubTab(idx)}
+                      >
+                        <span>{sub.label}</span>
+                        {sub.labelEn && (
+                          <span className="admin-sub-en" lang="en" translate="no">
+                            ({sub.labelEn})
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              <div className="admin-workspace">
-                <div className="admin-card">
-                  <div className="admin-list-head">
-                    <h3>
-                      {activeSubTab.label}
-                      {activeSubTab.labelEn ? ` / ${activeSubTab.labelEn}` : ''} ({currentList.length})
-                    </h3>
-                    <button type="button" className="btn btn--primary" onClick={handleAddItem}>
-                      <ThemeIcon icon={Add01Icon} size={17} />
-                      <span>नई प्रविष्टि जोड़ें (Add New)</span>
-                    </button>
+              {activeSubTab && (
+                <div className="admin-workspace">
+                  <div className="admin-card">
+                    <span className="admin-step-label">
+                      सूची में से चुनें या नया जोड़ें (Pick Item or Add New)
+                    </span>
+                    <div className="admin-list-head">
+                      <h3>
+                        {activeSubTab.label}
+                        {activeSubTab.labelEn ? ` / ${activeSubTab.labelEn}` : ''} ({currentList.length})
+                      </h3>
+                      <button type="button" className="btn btn--primary" onClick={handleAddItem}>
+                        <ThemeIcon icon={Add01Icon} size={17} />
+                        <span>नई प्रविष्टि जोड़ें (Add New)</span>
+                      </button>
+                    </div>
+
+                    <div className="admin-item-list">
+                      {currentList.map((item, idx) => (
+                        <div
+                          key={item.id || idx}
+                          className={`admin-item-row${idx === selectedIndex ? ' is-selected' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className="admin-item-select"
+                            onClick={() => handleSelectItem(idx)}
+                          >
+                            <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त / Untitled)'}</strong>
+                            <span className="muted">{item[activeSubTab.subtitleKey] || ''}</span>
+                          </button>
+                          <div className="admin-row-actions">
+                            <button
+                              type="button"
+                              className="table-action inline-icon-link"
+                              onClick={() => handleMoveItem(idx, -1)}
+                              disabled={idx === 0}
+                              title="ऊपर ले जाएं (Move Up)"
+                              aria-label="ऊपर ले जाएं (Move Up)"
+                            >
+                              <ThemeIcon icon={ArrowUp01Icon} size={14} />
+                              <span>ऊपर</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="table-action inline-icon-link"
+                              onClick={() => handleMoveItem(idx, 1)}
+                              disabled={idx === currentList.length - 1}
+                              title="नीचे ले जाएं (Move Down)"
+                              aria-label="नीचे ले जाएं (Move Down)"
+                            >
+                              <ThemeIcon icon={ArrowDown01Icon} size={14} />
+                              <span>नीचे</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="table-action admin-delete-btn inline-icon-link"
+                              onClick={() => handleDeleteItem(idx)}
+                              title="हटाएं (Delete)"
+                              aria-label="हटाएं (Delete)"
+                            >
+                              <ThemeIcon icon={Delete02Icon} size={14} />
+                              <span>हटाएं</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {!currentList.length && (
+                        <p className="muted">
+                          इस सूची में कोई प्रविष्टि नहीं है। नई प्रविष्टि जोड़ें। (No items yet. Click Add New.)
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="admin-item-list">
-                    {currentList.map((item, idx) => (
-                      <div
-                        key={item.id || idx}
-                        className={`admin-item-row${idx === selectedIndex ? ' is-selected' : ''}`}
-                      >
-                        <button
-                          type="button"
-                          className="admin-item-select"
-                          onClick={() => setSelectedIndex(idx)}
-                        >
-                          <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त / Untitled)'}</strong>
-                          <span className="muted">{item[activeSubTab.subtitleKey] || ''}</span>
-                        </button>
-                        <div className="admin-row-actions">
-                          <button
-                            type="button"
-                            className="table-action inline-icon-link"
-                            onClick={() => handleMoveItem(idx, -1)}
-                            disabled={idx === 0}
-                            title="ऊपर ले जाएं (Move Up)"
-                            aria-label="ऊपर ले जाएं (Move Up)"
-                          >
-                            <ThemeIcon icon={ArrowUp01Icon} size={14} />
-                            <span>ऊपर</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="table-action inline-icon-link"
-                            onClick={() => handleMoveItem(idx, 1)}
-                            disabled={idx === currentList.length - 1}
-                            title="नीचे ले जाएं (Move Down)"
-                            aria-label="नीचे ले जाएं (Move Down)"
-                          >
-                            <ThemeIcon icon={ArrowDown01Icon} size={14} />
-                            <span>नीचे</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="table-action admin-delete-btn inline-icon-link"
-                            onClick={() => handleDeleteItem(idx)}
-                            title="हटाएं (Delete)"
-                            aria-label="हटाएं (Delete)"
-                          >
-                            <ThemeIcon icon={Delete02Icon} size={14} />
-                            <span>हटाएं</span>
-                          </button>
-                        </div>
+                  <div className="admin-card" ref={editorRef}>
+                    <span className="admin-step-label">
+                      विवरण संपादित करें व नीचे सहेजें (Edit Details &amp; Save)
+                    </span>
+                    <h3 className="head-main">
+                      <ThemeIcon icon={Edit02Icon} size={19} />
+                      <span>संपादन प्रपत्र (Edit Selected Item)</span>
+                    </h3>
+                    {activeItem ? (
+                      <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
+                        {activeSubTab.fields.map((field) => {
+                          const inputId = `field-${activeSubTab.path}-${field.key}`;
+                          const value = activeItem[field.key] ?? '';
+                          if (field.type === 'mediaImage' || field.type === 'mediaPdf') {
+                            return (
+                              <MediaField
+                                key={field.key}
+                                id={inputId}
+                                label={field.label}
+                                type={field.type === 'mediaPdf' ? 'pdf' : 'image'}
+                                value={value}
+                                mediaItems={mediaState.items}
+                                onUploaded={refreshMedia}
+                                onChange={(nextUrl) => handleItemFieldChange(field.key, nextUrl, field)}
+                                onExtractCover={
+                                  field.coverTarget
+                                    ? (coverUrl) => handleItemFieldChange(field.coverTarget, coverUrl)
+                                    : undefined
+                                }
+                              />
+                            );
+                          }
+                          if (field.type === 'categorySelect') {
+                            return (
+                              <CategoryField
+                                key={field.key}
+                                id={inputId}
+                                label={field.label}
+                                value={value}
+                                options={getCategoryOptions(field)}
+                                onChange={(nextCat) => handleItemFieldChange(field.key, nextCat, field)}
+                                onAddCategory={(catName) => handleAddCategory(field.catKey, catName)}
+                              />
+                            );
+                          }
+                          if (field.type === 'checkbox') {
+                            return (
+                              <label key={field.key} className="admin-checkbox" htmlFor={inputId}>
+                                <input
+                                  id={inputId}
+                                  type="checkbox"
+                                  checked={Boolean(value)}
+                                  onChange={(e) => handleItemFieldChange(field.key, e.target.checked, field)}
+                                />
+                                <span>{field.label}</span>
+                              </label>
+                            );
+                          }
+                          if (field.type === 'divisionSelect') {
+                            return (
+                              <div className="admin-field" key={field.key}>
+                                <label htmlFor={inputId}>{field.label}</label>
+                                <select
+                                  id={inputId}
+                                  className="admin-select"
+                                  value={value}
+                                  onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
+                                >
+                                  {(draft.divisions || []).map((d) => (
+                                    <option key={d.id} value={d.title}>
+                                      {d.title}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            );
+                          }
+                          if (field.type === 'textarea') {
+                            return (
+                              <div className="admin-field" key={field.key}>
+                                <label htmlFor={inputId}>{field.label}</label>
+                                <textarea
+                                  id={inputId}
+                                  className="admin-textarea"
+                                  rows={field.rows || 3}
+                                  value={value}
+                                  onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
+                                />
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="admin-field" key={field.key}>
+                              <label htmlFor={inputId}>{field.label}</label>
+                              <input
+                                id={inputId}
+                                className="admin-input"
+                                type="text"
+                                value={value}
+                                onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
+                              />
+                              {field.autoYouTube && activeItem.videoId && (
+                                <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+                                  वीडियो ID: {activeItem.videoId}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                        {renderSaveFooter()}
                       </div>
-                    ))}
-                    {!currentList.length && (
-                      <p className="muted">
-                        इस सूची में कोई प्रविष्टि नहीं है। नई प्रविष्टि जोड़ें। (No items yet. Click Add New.)
+                    ) : (
+                      <p className="muted" style={{ marginTop: 'var(--space-md)' }}>
+                        बाएं पैनल से किसी प्रविष्टि का चयन करें या नई प्रविष्टि जोड़ें। (Select an item from the left panel or add a new entry.)
                       </p>
                     )}
                   </div>
                 </div>
-
-                <div className="admin-card">
-                  <h3 className="head-main">
-                    <ThemeIcon icon={Edit02Icon} size={19} />
-                    <span>संपादन प्रपत्र (Edit Selected Item)</span>
-                  </h3>
-                  {activeItem ? (
-                    <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
-                      {activeSubTab.fields.map((field) => {
-                        const inputId = `field-${activeSubTab.path}-${field.key}`;
-                        const value = activeItem[field.key] ?? '';
-                        if (field.type === 'mediaImage' || field.type === 'mediaPdf') {
-                          return (
-                            <MediaField
-                              key={field.key}
-                              id={inputId}
-                              label={field.label}
-                              type={field.type === 'mediaPdf' ? 'pdf' : 'image'}
-                              value={value}
-                              mediaItems={mediaState.items}
-                              onUploaded={refreshMedia}
-                              onChange={(nextUrl) => handleItemFieldChange(field.key, nextUrl, field)}
-                              onExtractCover={
-                                field.coverTarget
-                                  ? (coverUrl) => handleItemFieldChange(field.coverTarget, coverUrl)
-                                  : undefined
-                              }
-                            />
-                          );
-                        }
-                        if (field.type === 'checkbox') {
-                          return (
-                            <label key={field.key} className="admin-checkbox" htmlFor={inputId}>
-                              <input
-                                id={inputId}
-                                type="checkbox"
-                                checked={Boolean(value)}
-                                onChange={(e) => handleItemFieldChange(field.key, e.target.checked, field)}
-                              />
-                              <span>{field.label}</span>
-                            </label>
-                          );
-                        }
-                        if (field.type === 'divisionSelect') {
-                          return (
-                            <div className="admin-field" key={field.key}>
-                              <label htmlFor={inputId}>{field.label}</label>
-                              <select
-                                id={inputId}
-                                className="admin-select"
-                                value={value}
-                                onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
-                              >
-                                {(draft.divisions || []).map((d) => (
-                                  <option key={d.id} value={d.title}>
-                                    {d.title}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          );
-                        }
-                        if (field.type === 'textarea') {
-                          return (
-                            <div className="admin-field" key={field.key}>
-                              <label htmlFor={inputId}>{field.label}</label>
-                              <textarea
-                                id={inputId}
-                                className="admin-textarea"
-                                rows={field.rows || 3}
-                                value={value}
-                                onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
-                              />
-                            </div>
-                          );
-                        }
-                        return (
-                          <div className="admin-field" key={field.key}>
-                            <label htmlFor={inputId}>{field.label}</label>
-                            <input
-                              id={inputId}
-                              className="admin-input"
-                              type="text"
-                              value={value}
-                              onChange={(e) => handleItemFieldChange(field.key, e.target.value, field)}
-                            />
-                            {field.autoYouTube && activeItem.videoId && (
-                              <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-                                वीडियो ID: {activeItem.videoId}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="muted" style={{ marginTop: 'var(--space-md)' }}>
-                      बाएं पैनल से किसी प्रविष्टि का चयन करें या नई प्रविष्टि जोड़ें। (Select an item from the left panel or add a new entry.)
-                    </p>
-                  )}
-                </div>
-              </div>
+              )}
 
               {activeTab === 'about' && (
-                <div className="admin-card" style={{ marginTop: 'var(--space-xl)' }}>
-                  <h3>मंडल एवं समन्वयक विवरण (Mandals &amp; Coordinators)</h3>
-                  <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
-                    <div className="admin-field">
-                      <label htmlFor="about-mentors">मार्गदर्शक मंडल (Mentors)</label>
-                      <textarea
-                        id="about-mentors"
-                        className="admin-textarea"
-                        rows={2}
-                        value={draft.mentors || ''}
-                        onChange={(e) => updateDraft((prev) => ({ ...prev, mentors: e.target.value }))}
-                      />
+                <div className="admin-form" style={{ marginTop: 'var(--space-xl)' }}>
+                  <div className="admin-card">
+                    <h3>डॉ. कामिनी स्मृति सम्मान (Memorial Tribute)</h3>
+                    <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
+                      <div className="admin-field">
+                        <label htmlFor="about-kamini-title">सम्मान शीर्षक (Tribute Title)</label>
+                        <input
+                          id="about-kamini-title"
+                          className="admin-input"
+                          type="text"
+                          value={draft.kaminiTribute?.title || ''}
+                          onChange={(e) =>
+                            updateDraft((prev) => ({
+                              ...prev,
+                              kaminiTribute: { ...(prev.kaminiTribute || {}), title: e.target.value },
+                            }))
+                          }
+                        />
+                      </div>
+                      <div className="admin-field">
+                        <label htmlFor="about-kamini-body">स्मृति विवरण (Tribute Description)</label>
+                        <textarea
+                          id="about-kamini-body"
+                          className="admin-textarea"
+                          rows={3}
+                          value={draft.kaminiTribute?.body || ''}
+                          onChange={(e) =>
+                            updateDraft((prev) => ({
+                              ...prev,
+                              kaminiTribute: { ...(prev.kaminiTribute || {}), body: e.target.value },
+                            }))
+                          }
+                        />
+                      </div>
                     </div>
-                    <div className="admin-field">
-                      <label htmlFor="about-advisors">सलाहकार मंडल (Advisors)</label>
-                      <textarea
-                        id="about-advisors"
-                        className="admin-textarea"
-                        rows={2}
-                        value={draft.advisors || ''}
-                        onChange={(e) => updateDraft((prev) => ({ ...prev, advisors: e.target.value }))}
-                      />
+                  </div>
+
+                  <div className="admin-card">
+                    <h3>मंडल एवं समन्वयक विवरण (Mandals &amp; Coordinators)</h3>
+                    <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
+                      <div className="admin-field">
+                        <label htmlFor="about-mentors">मार्गदर्शक मंडल (Mentors)</label>
+                        <textarea
+                          id="about-mentors"
+                          className="admin-textarea"
+                          rows={2}
+                          value={draft.mentors || ''}
+                          onChange={(e) => updateDraft((prev) => ({ ...prev, mentors: e.target.value }))}
+                        />
+                      </div>
+                      <div className="admin-field">
+                        <label htmlFor="about-advisors">सलाहकार मंडल (Advisors)</label>
+                        <textarea
+                          id="about-advisors"
+                          className="admin-textarea"
+                          rows={2}
+                          value={draft.advisors || ''}
+                          onChange={(e) => updateDraft((prev) => ({ ...prev, advisors: e.target.value }))}
+                        />
+                      </div>
+                      <div className="admin-field">
+                        <label htmlFor="about-global">वैश्विक समन्वयक (Global Coordinators)</label>
+                        <textarea
+                          id="about-global"
+                          className="admin-textarea"
+                          rows={2}
+                          value={draft.globalCoordinators || ''}
+                          onChange={(e) =>
+                            updateDraft((prev) => ({ ...prev, globalCoordinators: e.target.value }))
+                          }
+                        />
+                      </div>
+                      <div className="admin-field">
+                        <label htmlFor="about-national">राष्ट्रीय समन्वयक (National Coordinators)</label>
+                        <textarea
+                          id="about-national"
+                          className="admin-textarea"
+                          rows={2}
+                          value={draft.nationalCoordinators || ''}
+                          onChange={(e) =>
+                            updateDraft((prev) => ({ ...prev, nationalCoordinators: e.target.value }))
+                          }
+                        />
+                      </div>
                     </div>
-                    <div className="admin-field">
-                      <label htmlFor="about-global">वैश्विक समन्वयक (Global Coordinators)</label>
-                      <textarea
-                        id="about-global"
-                        className="admin-textarea"
-                        rows={2}
-                        value={draft.globalCoordinators || ''}
-                        onChange={(e) =>
-                          updateDraft((prev) => ({ ...prev, globalCoordinators: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="admin-field">
-                      <label htmlFor="about-national">राष्ट्रीय समन्वयक (National Coordinators)</label>
-                      <textarea
-                        id="about-national"
-                        className="admin-textarea"
-                        rows={2}
-                        value={draft.nationalCoordinators || ''}
-                        onChange={(e) =>
-                          updateDraft((prev) => ({ ...prev, nationalCoordinators: e.target.value }))
-                        }
-                      />
-                    </div>
+                    {renderSaveFooter()}
                   </div>
                 </div>
               )}
@@ -1278,7 +1718,43 @@ export default function AdminPage() {
                         }
                       />
                     </div>
+                    <MediaField
+                      id="sevi-sp-img"
+                      label="अनुभाग चित्र (Spotlight Photo)"
+                      type="image"
+                      value={draft.seviSpotlight.image?.src || ''}
+                      mediaItems={mediaState.items}
+                      onUploaded={refreshMedia}
+                      onChange={(nextUrl) =>
+                        updateDraft((prev) => ({
+                          ...prev,
+                          seviSpotlight: {
+                            ...prev.seviSpotlight,
+                            image: { ...(prev.seviSpotlight.image || {}), src: nextUrl },
+                          },
+                        }))
+                      }
+                    />
+                    <div className="admin-field">
+                      <label htmlFor="sevi-sp-alt">चित्र विवरण / Alt (Photo Alt Text)</label>
+                      <input
+                        id="sevi-sp-alt"
+                        className="admin-input"
+                        type="text"
+                        value={draft.seviSpotlight.image?.alt || ''}
+                        onChange={(e) =>
+                          updateDraft((prev) => ({
+                            ...prev,
+                            seviSpotlight: {
+                              ...prev.seviSpotlight,
+                              image: { ...(prev.seviSpotlight.image || {}), alt: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
                   </div>
+                  {renderSaveFooter()}
                 </div>
               )}
             </div>

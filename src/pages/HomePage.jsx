@@ -18,10 +18,10 @@ import AnimatedList from '../components/reactbits/AnimatedList';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import FadeContent from '../components/reactbits/FadeContent';
 import { useContent } from '../context/ContentContext';
-import site from '../data/site.json';
 
 export default function HomePage() {
   const {
+    site,
     news: newsData,
     programs: programsData,
     gallery: galleryData,
