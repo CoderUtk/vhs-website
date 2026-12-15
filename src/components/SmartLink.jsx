@@ -9,8 +9,11 @@ export default function SmartLink({ to, children, ...rest }) {
       </a>
     );
   }
+  if (!target) {
+    return <span {...rest}>{children}</span>;
+  }
   return (
-    <Link to={target || '/'} {...rest}>
+    <Link to={target} {...rest}>
       {children}
     </Link>
   );

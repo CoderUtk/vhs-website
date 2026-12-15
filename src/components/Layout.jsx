@@ -116,6 +116,15 @@ export default function Layout({ children, credits, pageTitle }) {
     window.scrollTo(0, 0);
   }, [pathname, hash]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
   return (
     <>
       <div className="hindi-watermark" aria-hidden="true">
@@ -211,6 +220,7 @@ export default function Layout({ children, credits, pageTitle }) {
             type="button"
             aria-expanded={menuOpen}
             aria-controls="primary-nav"
+            aria-label={menuOpen ? 'मेनू बंद करें (Close Menu)' : 'मेनू खोलें (Open Menu)'}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             <ThemeIcon icon={menuOpen ? Cancel01Icon : Menu01Icon} size={18} />

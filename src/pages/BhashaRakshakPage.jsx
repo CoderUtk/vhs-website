@@ -228,6 +228,15 @@ export default function BhashaRakshakPage() {
             ))}
           </div>
 
+          <div className="filter-status-bar" role="status" aria-live="polite">
+            <span>
+              श्रेणी: <strong>{profileCategory}</strong>
+            </span>
+            <span>
+              कुल <strong>{filteredProfiles.length}</strong> परिचय
+            </span>
+          </div>
+
           <div className="people-grid">
             {filteredProfiles.map((profile) => {
               const hasPortrait =
@@ -278,11 +287,11 @@ export default function BhashaRakshakPage() {
           </div>
 
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>क्रमांक</th>
                   <th>हिंदी श्रेणी</th>
+                  <th>क्रमांक</th>
                   <th>अंग्रेजी नाम</th>
                   <th>मुख्य भूमिका</th>
                   <th>विवरण</th>
@@ -291,14 +300,17 @@ export default function BhashaRakshakPage() {
               <tbody>
                 {filteredDivisions.map((div) => (
                   <tr key={div.id}>
-                    <td className="num">{div.number}</td>
-                    <td>{div.title}</td>
-                    <td translate="no">{div.titleEn}</td>
-                    <td>{div.role}</td>
-                    <td>
+                    <td data-label="हिंदी श्रेणी">
+                      <span className="ledger-primary-title">{div.title}</span>
+                    </td>
+                    <td className="num" data-label="क्रमांक">{div.number}</td>
+                    <td translate="no" data-label="अंग्रेजी नाम">{div.titleEn}</td>
+                    <td data-label="मुख्य भूमिका">{div.role}</td>
+                    <td data-label="विवरण">
                       <button
                         type="button"
-                        className="table-action"
+                        className="action-pill"
+                        style={{ cursor: 'pointer', fontFamily: 'inherit' }}
                         onClick={() => {
                           selectDivision(div.id, true);
                           document.getElementById('rakshak-dir-title')?.scrollIntoView({ behavior: 'smooth' });

@@ -146,31 +146,63 @@ export default function GalleryPage() {
               ))}
             </div>
 
+            <div className="filter-status-bar" role="status" aria-live="polite">
+              <span>
+                श्रेणी: <strong>{cuttingCategory}</strong>
+              </span>
+              <span>
+                कुल <strong>{filteredCuttings.length}</strong> कतरन
+              </span>
+            </div>
+
             <div className="table-wrap">
-              <table className="ledger-table">
+              <table className="ledger-table ledger-table--responsive">
                 <thead>
                   <tr>
-                    <th>श्रेणी</th>
-                    <th>समाचार /आलेख</th>
+                    <th>समाचार / आलेख शीर्षक</th>
+                    <th>पठन</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredCuttings.map((item) => (
-                    <tr key={item.id}>
-                      <td>{item.category}</td>
-                      <td>
-                        <SmartLink className="ledger-link" to={item.link}>{item.headline}</SmartLink>
-                        {item.pdfUrl && (
-                          <div style={{ marginTop: '4px' }}>
-                            <Link className="ledger-link inline-icon-link" to={`/read/cutting/${item.id}`}>
-                              <ThemeIcon icon={Pdf01Icon} size={16} />
-                              <span>PDF पढ़ें (View PDF)</span>
-                            </Link>
+                  {filteredCuttings.map((item) => {
+                    const hasLink = Boolean((item.link || '').trim());
+                    return (
+                      <tr key={item.id}>
+                        <td data-label="समाचार / आलेख">
+                          {hasLink ? (
+                            <SmartLink className="ledger-title-link" to={item.link}>{item.headline}</SmartLink>
+                          ) : item.pdfUrl ? (
+                            <Link className="ledger-title-link" to={`/read/cutting/${item.id}`}>{item.headline}</Link>
+                          ) : (
+                            <span className="ledger-primary-title">{item.headline}</span>
+                          )}
+                          {cuttingCategory === 'सभी' && item.category && (
+                            <div>
+                              <span className="meta-tag">{item.category}</span>
+                            </div>
+                          )}
+                        </td>
+                        <td data-label="पठन">
+                          <div className="hero-actions" style={{ paddingTop: 0 }}>
+                            {item.pdfUrl && (
+                              <Link className="action-pill" to={`/read/cutting/${item.id}`}>
+                                <ThemeIcon icon={Pdf01Icon} size={16} />
+                                <span>PDF पढ़ें (View PDF)</span>
+                              </Link>
+                            )}
+                            {hasLink && !item.pdfUrl && (
+                              <SmartLink className="action-pill" to={item.link}>
+                                <span>लिंक खोलें</span>
+                              </SmartLink>
+                            )}
+                            {!item.pdfUrl && !hasLink && (
+                              <span className="muted">संग्रह</span>
+                            )}
                           </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -256,22 +288,24 @@ export default function GalleryPage() {
           </div>
 
           <div className="table-wrap" style={{ marginTop: 'var(--space-2xl)' }}>
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
+                  <th>शीर्षक</th>
                   <th>अवसर</th>
                   <th>दिनांक</th>
                   <th>स्थान</th>
-                  <th>शीर्षक</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPhotos.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.occasion}</td>
-                    <td className="num">{p.date}</td>
-                    <td>{p.location}</td>
-                    <td>{p.title}</td>
+                    <td data-label="शीर्षक">
+                      <span className="ledger-primary-title">{p.title}</span>
+                    </td>
+                    <td data-label="अवसर">{p.occasion}</td>
+                    <td className="num" data-label="दिनांक">{p.date}</td>
+                    <td data-label="स्थान">{p.location}</td>
                   </tr>
                 ))}
               </tbody>

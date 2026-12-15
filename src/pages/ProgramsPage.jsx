@@ -86,12 +86,27 @@ export default function ProgramsPage() {
             />
           </div>
 
+          <div className="filter-status-bar" role="status" aria-live="polite">
+            <span>
+              {query.trim() ? (
+                <>
+                  खोज: <strong>{query}</strong>
+                </>
+              ) : (
+                <>सभी सम्मेलन कार्यक्रम</>
+              )}
+            </span>
+            <span>
+              कुल <strong>{vhsList.length}</strong> कार्यक्रम
+            </span>
+          </div>
+
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>तिथि व स्थान</th>
                   <th>कार्यक्रम</th>
+                  <th>तिथि व स्थान</th>
                   <th>विषय एवं उद्देश्य</th>
                   <th>सहभागिता व सम्मान</th>
                 </tr>
@@ -99,10 +114,12 @@ export default function ProgramsPage() {
               <tbody>
                 {vhsList.map((row) => (
                   <tr key={row.id}>
-                    <td>{row.category}</td>
-                    <td>{row.title}</td>
-                    <td>{row.description}</td>
-                    <td>{row.participants}</td>
+                    <td data-label="कार्यक्रम">
+                      <span className="ledger-primary-title">{row.title}</span>
+                    </td>
+                    <td data-label="तिथि व स्थान">{row.category}</td>
+                    <td data-label="विषय एवं उद्देश्य">{row.description}</td>
+                    <td data-label="सहभागिता व सम्मान">{row.participants}</td>
                   </tr>
                 ))}
                 {!vhsList.length && (

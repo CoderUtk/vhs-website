@@ -85,27 +85,27 @@ export default function VideoGallerySection({ defaultShowAll = false, showHeadin
       </div>
 
       <div className="table-wrap" id="video-list">
-        <table className="ledger-table">
+        <table className="ledger-table ledger-table--responsive">
           <thead>
             <tr>
+              <th>शीर्षक</th>
               <th>अवसर</th>
               <th>दिनांक</th>
               <th>स्थान</th>
-              <th>शीर्षक</th>
             </tr>
           </thead>
           <tbody>
             {galleryData.videos.map((v) => (
               <tr key={v.id}>
-                <td>{v.occasion}</td>
-                <td className="num">{v.date}</td>
-                <td>{v.location}</td>
-                <td>
-                  <a className="ledger-link ledger-link--yt" href={v.url} target="_blank" rel="noopener noreferrer">
+                <td data-label="शीर्षक">
+                  <a className="ledger-title-link ledger-link--yt" href={v.url} target="_blank" rel="noopener noreferrer">
                     <YouTubeIcon size={20} />
                     <span>{v.title}</span>
                   </a>
                 </td>
+                <td data-label="अवसर">{v.occasion}</td>
+                <td className="num" data-label="दिनांक">{v.date}</td>
+                <td data-label="स्थान">{v.location}</td>
               </tr>
             ))}
           </tbody>

@@ -99,14 +99,28 @@ export default function NewslettersPage() {
             />
           </div>
 
+          <div className="filter-status-bar" role="status" aria-live="polite">
+            <span>
+              {query.trim() ? (
+                <>
+                  खोज: <strong>{query}</strong>
+                </>
+              ) : (
+                <>सभी न्यूज़लेटर अंक</>
+              )}
+            </span>
+            <span>
+              कुल <strong>{issues.length}</strong> अंक
+            </span>
+          </div>
+
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>अंक</th>
-                  <th>दिनांक</th>
                   <th>विषय एवं सारांश</th>
-                  <th>लिंक</th>
+                  <th>अंक व दिनांक</th>
+                  <th>पठन</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,38 +128,44 @@ export default function NewslettersPage() {
                   const hasFullContent = Boolean((item.content || '').trim());
                   return (
                     <tr key={item.id}>
-                      <td className="num">{item.issueNumber}</td>
-                      <td className="num">{item.date}</td>
-                      <td>
+                      <td data-label="विषय एवं सारांश">
                         {hasFullContent ? (
-                          <Link className="ledger-link" style={{ fontSize: 'var(--text-md)' }} to={`/newsletters/${item.id}`}>
-                            <strong>{item.topic}</strong>
+                          <Link className="ledger-title-link" to={`/newsletters/${item.id}`}>
+                            {item.topic}
+                          </Link>
+                        ) : item.pdfUrl ? (
+                          <Link className="ledger-title-link" to={`/read/newsletter/${item.id}`}>
+                            {item.topic}
                           </Link>
                         ) : (
-                          <strong>{item.topic}</strong>
+                          <span className="ledger-primary-title">{item.topic}</span>
                         )}
                         {item.author && (
-                          <div className="muted" style={{ marginTop: '2px', fontSize: 'var(--text-xs)' }}>
-                            लेखक / प्रेषक: {item.author}
+                          <div>
+                            <span className="meta-tag">लेखक / प्रेषक: {item.author}</span>
                           </div>
                         )}
                         {item.summary && (
-                          <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>
+                          <div className="ledger-sub">{item.summary}</div>
                         )}
                       </td>
-                      <td>
+                      <td className="num" data-label="अंक व दिनांक">
+                        <strong>अंक {item.issueNumber}</strong>
+                        {item.date && <div className="muted num">{item.date}</div>}
+                      </td>
+                      <td data-label="पठन">
                         <div className="hero-actions" style={{ paddingTop: 0 }}>
                           {hasFullContent ? (
-                            <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                            <Link className="action-pill" to={`/newsletters/${item.id}`}>
                               पूरा आलेख पढ़ें
                             </Link>
                           ) : (
-                            <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                            <SmartLink className="action-pill" to={item.url || newsletters.googleGroupUrl}>
                               समूह में देखें
                             </SmartLink>
                           )}
                           {item.pdfUrl && (
-                            <Link className="ledger-link inline-icon-link" to={`/read/newsletter/${item.id}`}>
+                            <Link className="action-pill" to={`/read/newsletter/${item.id}`}>
                               <ThemeIcon icon={Pdf01Icon} size={16} />
                               <span>PDF पढ़ें</span>
                             </Link>
@@ -157,7 +177,7 @@ export default function NewslettersPage() {
                 })}
                 {!issues.length && (
                   <tr>
-                    <td colSpan={4}>कोई मेल खाने वाला न्यूज़लेटर अंक नहीं मिला।</td>
+                    <td colSpan={3}>कोई मेल खाने वाला न्यूज़लेटर अंक नहीं मिला।</td>
                   </tr>
                 )}
               </tbody>

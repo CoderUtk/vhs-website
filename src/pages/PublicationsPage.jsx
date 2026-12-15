@@ -41,16 +41,17 @@ export default function PublicationsPage() {
           item.title.toLowerCase().includes(aq)
       );
 
+  const validRepo = (publicationsData.publishedRepository || []).filter((item) =>
+    Boolean((item.article || item.pdfUrl || item.content || item.link || '').trim())
+  );
   const repoCategories = [
     'सभी',
-    ...Array.from(
-      new Set(publicationsData.publishedRepository.map((item) => (item.category || '').trim()).filter(Boolean))
-    ),
+    ...Array.from(new Set(validRepo.map((item) => (item.category || '').trim()).filter(Boolean))),
   ];
   const filteredRepo =
     repoCategory === 'सभी'
-      ? publicationsData.publishedRepository
-      : publicationsData.publishedRepository.filter((item) => item.category === repoCategory);
+      ? validRepo
+      : validRepo.filter((item) => (item.category || '').trim() === repoCategory);
 
   const handleLibKeyDown = (e, idx) => {
     const len = LIBRARY_TABS.length;
@@ -135,44 +136,84 @@ export default function PublicationsPage() {
             />
           </div>
 
+          <div className="filter-status-bar" role="status" aria-live="polite">
+            <span>
+              {aq ? (
+                <>
+                  खोज: <strong>{articleQuery}</strong>
+                </>
+              ) : (
+                <>सभी नवीनतम आलेख</>
+              )}
+            </span>
+            <span>
+              कुल <strong>{filteredLatest.length}</strong> लेख
+            </span>
+          </div>
+
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>विषय</th>
-                  <th>श्रेणी</th>
+                  <th>आलेख शीर्षक व विषय</th>
                   <th>लेखक का नाम</th>
-                  <th>आलेख और लिंक</th>
+                  <th>पठन</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredLatest.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.subject}</td>
-                    <td>{item.category}</td>
-                    <td>{item.author}</td>
-                    <td>
-                      <div className="hero-actions" style={{ paddingTop: 0 }}>
-                        {(item.content || '').trim() ? (
-                          <Link className="ledger-link" to={`/article/${item.id}`}>
-                            {item.title} (पूरा आलेख पढ़ें)
+                {filteredLatest.map((item) => {
+                  const hasContent = Boolean((item.content || '').trim());
+                  return (
+                    <tr key={item.id}>
+                      <td data-label="आलेख शीर्षक व विषय">
+                        {hasContent ? (
+                          <Link className="ledger-title-link" to={`/article/${item.id}`}>
+                            {item.title}
                           </Link>
+                        ) : item.pdfUrl ? (
+                          <Link className="ledger-title-link" to={`/read/article/${item.id}`}>
+                            {item.title}
+                          </Link>
+                        ) : (item.link || '').trim() ? (
+                          <SmartLink className="ledger-title-link" to={item.link}>
+                            {item.title}
+                          </SmartLink>
                         ) : (
-                          <SmartLink className="ledger-link" to={item.link}>{item.title}</SmartLink>
+                          <span className="ledger-primary-title">{item.title}</span>
                         )}
-                        {item.pdfUrl && (
-                          <Link className="ledger-link inline-icon-link" to={`/read/article/${item.id}`}>
-                            <ThemeIcon icon={Pdf01Icon} size={16} />
-                            <span>PDF पढ़ें</span>
-                          </Link>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                        {item.subject && <div className="ledger-sub">{item.subject}</div>}
+                        {item.category && <span className="meta-tag">{item.category}</span>}
+                      </td>
+                      <td data-label="लेखक का नाम">{item.author}</td>
+                      <td data-label="पठन">
+                        <div className="hero-actions" style={{ paddingTop: 0 }}>
+                          {hasContent && (
+                            <Link className="action-pill" to={`/article/${item.id}`}>
+                              <span>पूरा आलेख पढ़ें</span>
+                            </Link>
+                          )}
+                          {item.pdfUrl && (
+                            <Link className="action-pill" to={`/read/article/${item.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें</span>
+                            </Link>
+                          )}
+                          {!hasContent && !item.pdfUrl && (item.link || '').trim() && (
+                            <SmartLink className="action-pill" to={item.link}>
+                              <span>लिंक खोलें</span>
+                            </SmartLink>
+                          )}
+                          {!hasContent && !item.pdfUrl && !(item.link || '').trim() && (
+                            <span className="muted">संदर्भ</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {!filteredLatest.length && (
                   <tr>
-                    <td colSpan={4}>कोई मेल खाने वाला आलेख नहीं मिला।</td>
+                    <td colSpan={3}>कोई मेल खाने वाला आलेख नहीं मिला।</td>
                   </tr>
                 )}
               </tbody>
@@ -211,39 +252,83 @@ export default function PublicationsPage() {
             ))}
           </div>
 
+          <div className="filter-status-bar" role="status" aria-live="polite">
+            <span>
+              श्रेणी: <strong>{repoCategory}</strong>
+            </span>
+            <span>
+              कुल <strong>{filteredRepo.length}</strong> लेख
+            </span>
+          </div>
+
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>श्रेणी</th>
+                  <th>लेख (शीर्षक)</th>
                   <th>लेखक</th>
-                  <th>लेख</th>
+                  <th>पठन</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredRepo.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.category}</td>
-                    <td>{item.author}</td>
-                    <td>
-                      <div className="hero-actions" style={{ paddingTop: 0 }}>
-                        {(item.content || '').trim() ? (
-                          <Link className="ledger-link" to={`/article/${item.id}`}>
-                            {item.article} (पूरा आलेख पढ़ें)
+                {filteredRepo.map((item) => {
+                  const hasContent = Boolean((item.content || '').trim());
+                  return (
+                    <tr key={item.id}>
+                      <td data-label="लेख">
+                        {hasContent ? (
+                          <Link className="ledger-title-link" to={`/article/${item.id}`}>
+                            {item.article}
                           </Link>
+                        ) : item.pdfUrl ? (
+                          <Link className="ledger-title-link" to={`/read/repo/${item.id}`}>
+                            {item.article}
+                          </Link>
+                        ) : (item.link || '').trim() ? (
+                          <SmartLink className="ledger-title-link" to={item.link}>
+                            {item.article}
+                          </SmartLink>
                         ) : (
-                          <SmartLink className="ledger-link" to={item.link}>{item.article}</SmartLink>
+                          <span className="ledger-primary-title">{item.article}</span>
                         )}
-                        {item.pdfUrl && (
-                          <Link className="ledger-link inline-icon-link" to={`/read/repo/${item.id}`}>
-                            <ThemeIcon icon={Pdf01Icon} size={16} />
-                            <span>PDF पढ़ें</span>
-                          </Link>
+                        {repoCategory === 'सभी' && item.category && (
+                          <div>
+                            <span className="meta-tag">{item.category}</span>
+                          </div>
                         )}
-                      </div>
-                    </td>
+                      </td>
+                      <td data-label="लेखक">{item.author}</td>
+                      <td data-label="पठन">
+                        <div className="hero-actions" style={{ paddingTop: 0 }}>
+                          {hasContent && (
+                            <Link className="action-pill" to={`/article/${item.id}`}>
+                              <span>पूरा आलेख पढ़ें</span>
+                            </Link>
+                          )}
+                          {item.pdfUrl && (
+                            <Link className="action-pill" to={`/read/repo/${item.id}`}>
+                              <ThemeIcon icon={Pdf01Icon} size={16} />
+                              <span>PDF पढ़ें</span>
+                            </Link>
+                          )}
+                          {!hasContent && !item.pdfUrl && (item.link || '').trim() && (
+                            <SmartLink className="action-pill" to={item.link}>
+                              <span>लिंक खोलें</span>
+                            </SmartLink>
+                          )}
+                          {!hasContent && !item.pdfUrl && !(item.link || '').trim() && (
+                            <span className="muted">संदर्भ</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!filteredRepo.length && (
+                  <tr>
+                    <td colSpan={3}>इस श्रेणी में अभी कोई लेख उपलब्ध नहीं है।</td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
@@ -383,7 +468,7 @@ export default function PublicationsPage() {
 
             {libTab === 'writings' && (
               <div className="table-wrap">
-                <table className="ledger-table">
+                <table className="ledger-table ledger-table--responsive">
                   <thead>
                     <tr>
                       <th>प्रकाशित लेख</th>
@@ -396,13 +481,21 @@ export default function PublicationsPage() {
                   <tbody>
                     {publicationsData.library.publishedWritings.map((w) => (
                       <tr key={w.id}>
-                        <td>{w.articleTitle}</td>
-                        <td>{w.author}</td>
-                        <td>{w.publicationName}</td>
-                        <td className="num">{w.monthYear}</td>
-                        <td>
+                        <td data-label="प्रकाशित लेख">
                           {w.pdfUrl ? (
-                            <Link className="ledger-link inline-icon-link" to={`/read/writing/${w.id}`}>
+                            <Link className="ledger-title-link" to={`/read/writing/${w.id}`}>
+                              {w.articleTitle}
+                            </Link>
+                          ) : (
+                            <span className="ledger-primary-title">{w.articleTitle}</span>
+                          )}
+                        </td>
+                        <td data-label="लेखक">{w.author}</td>
+                        <td data-label="पुस्तक/पत्रिका का नाम">{w.publicationName}</td>
+                        <td className="num" data-label="माह/ वर्ष">{w.monthYear}</td>
+                        <td data-label="पठन">
+                          {w.pdfUrl ? (
+                            <Link className="action-pill" to={`/read/writing/${w.id}`}>
                               <ThemeIcon icon={Pdf01Icon} size={16} />
                               <span>PDF पढ़ें</span>
                             </Link>
@@ -514,13 +607,12 @@ export default function PublicationsPage() {
           </div>
 
           <div className="table-wrap">
-            <table className="ledger-table">
+            <table className="ledger-table ledger-table--responsive">
               <thead>
                 <tr>
-                  <th>अंक</th>
-                  <th>दिनांक</th>
                   <th>विषय एवं सारांश</th>
-                  <th>लिंक</th>
+                  <th>अंक व दिनांक</th>
+                  <th>पठन</th>
                 </tr>
               </thead>
               <tbody>
@@ -528,25 +620,37 @@ export default function PublicationsPage() {
                   const hasFullContent = Boolean((item.content || '').trim());
                   return (
                     <tr key={item.id}>
-                      <td className="num">{item.issueNumber}</td>
-                      <td className="num">{item.date}</td>
-                      <td>
-                        <strong>{item.topic}</strong>
-                        {item.summary && <div className="muted" style={{ marginTop: '4px' }}>{item.summary}</div>}
+                      <td data-label="विषय एवं सारांश">
+                        {hasFullContent ? (
+                          <Link className="ledger-title-link" to={`/newsletters/${item.id}`}>
+                            {item.topic}
+                          </Link>
+                        ) : item.pdfUrl ? (
+                          <Link className="ledger-title-link" to={`/read/newsletter/${item.id}`}>
+                            {item.topic}
+                          </Link>
+                        ) : (
+                          <span className="ledger-primary-title">{item.topic}</span>
+                        )}
+                        {item.summary && <div className="ledger-sub">{item.summary}</div>}
                       </td>
-                      <td>
+                      <td className="num" data-label="अंक व दिनांक">
+                        <strong>अंक {item.issueNumber}</strong>
+                        {item.date && <div className="muted num">{item.date}</div>}
+                      </td>
+                      <td data-label="पठन">
                         <div className="hero-actions" style={{ paddingTop: 0 }}>
                           {hasFullContent ? (
-                            <Link className="ledger-link" to={`/newsletters/${item.id}`}>
+                            <Link className="action-pill" to={`/newsletters/${item.id}`}>
                               पूरा आलेख पढ़ें
                             </Link>
                           ) : (
-                            <SmartLink className="ledger-link" to={item.url || newsletters.googleGroupUrl}>
+                            <SmartLink className="action-pill" to={item.url || newsletters.googleGroupUrl}>
                               समूह में देखें
                             </SmartLink>
                           )}
                           {item.pdfUrl && (
-                            <Link className="ledger-link inline-icon-link" to={`/read/newsletter/${item.id}`}>
+                            <Link className="action-pill" to={`/read/newsletter/${item.id}`}>
                               <ThemeIcon icon={Pdf01Icon} size={16} />
                               <span>PDF पढ़ें</span>
                             </Link>
