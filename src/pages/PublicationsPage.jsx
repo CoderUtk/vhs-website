@@ -43,7 +43,9 @@ export default function PublicationsPage() {
 
   const repoCategories = [
     'सभी',
-    ...Array.from(new Set(publicationsData.publishedRepository.map((item) => item.category)))
+    ...Array.from(
+      new Set(publicationsData.publishedRepository.map((item) => (item.category || '').trim()).filter(Boolean))
+    ),
   ];
   const filteredRepo =
     repoCategory === 'सभी'

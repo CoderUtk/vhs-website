@@ -110,6 +110,18 @@ export function ContentProvider({ children }) {
     }));
   }, []);
 
+  const applySectionLocally = useCallback((key, payload, updatedAt) => {
+    if (!key || !payload || typeof payload !== 'object') return;
+    setSections((prev) => ({
+      ...prev,
+      [key]: mergeSection(key, payload),
+    }));
+    setCustomizedKeys((prev) => ({
+      ...prev,
+      [key]: updatedAt || new Date().toISOString(),
+    }));
+  }, []);
+
   const logoutAdmin = useCallback(async () => {
     try {
       await fetch('/api/admin/logout', {
@@ -136,6 +148,7 @@ export function ContentProvider({ children }) {
       defaults: DEFAULTS,
       customizedKeys,
       refreshContent,
+      applySectionLocally,
       adminSession,
       refreshAdminSession,
       setAdminAuthenticated,
@@ -145,6 +158,7 @@ export function ContentProvider({ children }) {
       sections,
       customizedKeys,
       refreshContent,
+      applySectionLocally,
       adminSession,
       refreshAdminSession,
       setAdminAuthenticated,

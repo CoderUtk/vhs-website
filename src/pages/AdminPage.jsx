@@ -395,18 +395,26 @@ function extractYouTubeId(input) {
   return match ? match[1] : '';
 }
 
-function buildEmptyItem(activeTab, subConfig, draft) {
-  const base = { id: `${subConfig.prefix}-${Date.now()}` };
+function buildEmptyItem(activeTab, subConfig, draft, presetCategory = '') {
+  const suffix = Math.random().toString(36).slice(2, 6);
+  const base = { id: `${subConfig.prefix}-${Date.now()}-${suffix}` };
   for (const field of subConfig.fields) {
     base[field.key] = field.type === 'checkbox' ? true : '';
   }
+  const catField = subConfig.fields.find(
+    (f) => f.type === 'categorySelect' || f.type === 'divisionSelect'
+  );
   if (activeTab === 'rakshak' && subConfig.path === 'profiles') {
-    const firstDiv = draft.divisions?.[0];
-    if (firstDiv) {
-      base.category = firstDiv.title;
-      base.categoryId = firstDiv.id;
+    const divisions = draft.divisions || [];
+    const chosen =
+      (presetCategory && divisions.find((d) => d.title === presetCategory)) || divisions[0];
+    if (chosen) {
+      base.category = chosen.title;
+      base.categoryId = chosen.id;
     }
     base.image = '/logo/Latest%20LOGO%20-%20small.jpg';
+  } else if (presetCategory && catField) {
+    base[catField.key] = presetCategory;
   }
   if (activeTab === 'gallery' && subConfig.path === 'photos') {
     base.width = 1280;
@@ -428,6 +436,9 @@ export default function AdminPage() {
   const content = useContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const editorRef = useRef(null);
+  const loadedTabRef = useRef(null);
+  const editVersionRef = useRef(0);
+  const savingRef = useRef(false);
 
   const rawTab = searchParams.get('tab');
   const activeTab = ADMIN_TABS.some((t) => t.id === rawTab) ? rawTab : null;
@@ -440,10 +451,18 @@ export default function AdminPage() {
 
   const [subTabIndex, setSubTabIndex] = useState(0);
   const [draft, setDraft] = useState(() => (activeTab ? cloneData(content[activeTab]) : null));
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedId, setSelectedId] = useState(null);
+  const [createdIds, setCreatedIds] = useState(() => new Set());
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autosaveState, setAutosaveState] = useState('idle'); // 'idle' | 'pending' | 'saving' | 'saved' | 'error'
+  const [lastSavedTime, setLastSavedTime] = useState('');
   const [statusMessage, setStatusMessage] = useState(null);
+
+  const draftRef = useRef(draft);
+  const activeTabRef = useRef(activeTab);
+  draftRef.current = draft;
+  activeTabRef.current = activeTab;
 
   const [mediaState, setMediaState] = useState({
     usedBytes: 0,
@@ -478,26 +497,39 @@ export default function AdminPage() {
   }, [authenticated, refreshMedia]);
 
   useEffect(() => {
-    if (activeTab && !dirty) {
-      setDraft(cloneData(content[activeTab]));
-    } else if (!activeTab) {
+    if (!activeTab) {
+      loadedTabRef.current = null;
       setDraft(null);
+      return;
     }
-  }, [content, activeTab, dirty]);
+    if (loadedTabRef.current !== activeTab) {
+      loadedTabRef.current = activeTab;
+      setDraft(cloneData(content[activeTab]));
+      setSelectedId(null);
+      setCreatedIds(new Set());
+      setDirty(false);
+      setAutosaveState('idle');
+      setStatusMessage(null);
+    }
+  }, [content, activeTab]);
 
   const navigateSection = (nextTabId) => {
     if (nextTabId === activeTab) return;
     if (
       dirty &&
       !window.confirm(
-        'वर्तमान बदलाव सहेजे नहीं गए हैं। बिना सहेजे बाहर निकलें? (Leave without saving changes?)'
+        'वर्तमान बदलाव अभी सहेजे जा रहे हैं / सहेजे नहीं गए हैं। बिना सहेजे बाहर निकलें? (Leave without saving changes?)'
       )
     ) {
       return;
     }
+    loadedTabRef.current = nextTabId || null;
+    editVersionRef.current += 1;
     setSubTabIndex(0);
-    setSelectedIndex(0);
+    setSelectedId(null);
+    setCreatedIds(new Set());
     setDirty(false);
+    setAutosaveState('idle');
     setStatusMessage(null);
     if (nextTabId) {
       setDraft(cloneData(content[nextTabId]));
@@ -511,11 +543,11 @@ export default function AdminPage() {
 
   const handleSelectSubTab = (idx) => {
     setSubTabIndex(idx);
-    setSelectedIndex(0);
+    setSelectedId(null);
   };
 
-  const handleSelectItem = (idx) => {
-    setSelectedIndex(idx);
+  const handleSelectItem = (item) => {
+    setSelectedId(item?.id || null);
     if (window.innerWidth <= 960 && editorRef.current) {
       editorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -550,54 +582,86 @@ export default function AdminPage() {
   };
 
   const updateDraft = (updater) => {
-    setDraft((prev) => (typeof updater === 'function' ? updater(prev) : updater));
+    editVersionRef.current += 1;
+    setDraft((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      draftRef.current = next;
+      return next;
+    });
     setDirty(true);
+    setAutosaveState('pending');
     setStatusMessage(null);
   };
 
   const subTabs = activeTab ? SUB_TABS[activeTab] || [] : [];
   const activeSubTab = subTabs[subTabIndex] || subTabs[0] || null;
   const currentList = activeSubTab && draft ? getAtPath(draft, activeSubTab.path) || [] : [];
-  const activeItem = currentList[selectedIndex] || null;
+  const matchedIdx =
+    selectedId !== null ? currentList.findIndex((item) => item.id === selectedId) : -1;
+  const selectedIndex = matchedIdx >= 0 ? matchedIdx : currentList.length > 0 ? 0 : -1;
+  const activeItem = selectedIndex >= 0 ? currentList[selectedIndex] : null;
+  const categoryField = activeSubTab
+    ? activeSubTab.fields.find((f) => f.type === 'categorySelect' || f.type === 'divisionSelect')
+    : null;
+  const activeCategoryValue = categoryField && activeItem ? (activeItem[categoryField.key] || '') : '';
+  const isNewItem = Boolean(
+    activeItem &&
+      (createdIds.has(activeItem.id) || !(activeItem[activeSubTab?.titleKey] || '').trim())
+  );
 
-  const handleAddItem = () => {
+  const handleAddItem = (presetCategory = '') => {
     if (!activeSubTab || !draft) return;
-    const newItem = buildEmptyItem(activeTab, activeSubTab, draft);
+    const newItem = buildEmptyItem(activeTab, activeSubTab, draft, presetCategory);
+    setCreatedIds((prev) => {
+      const next = new Set(prev);
+      next.add(newItem.id);
+      return next;
+    });
     updateDraft((prev) => {
       const prevList = getAtPath(prev, activeSubTab.path) || [];
       return setAtPath(prev, activeSubTab.path, [newItem, ...prevList]);
     });
-    setSelectedIndex(0);
+    setSelectedId(newItem.id);
+    if (editorRef.current) {
+      editorRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 
   const handleDeleteItem = (idx) => {
     if (!activeSubTab) return;
+    const targetId = currentList[idx]?.id;
+    const remaining = currentList.filter((_, i) => i !== idx);
+    const nextFallback = remaining[Math.min(idx, Math.max(0, remaining.length - 1))];
     updateDraft((prev) => {
       const prevList = getAtPath(prev, activeSubTab.path) || [];
       const nextList = prevList.filter((_, i) => i !== idx);
       return setAtPath(prev, activeSubTab.path, nextList);
     });
-    setSelectedIndex((prevIdx) => Math.max(0, prevIdx >= idx ? prevIdx - 1 : prevIdx));
+    if (!selectedId || selectedId === targetId) {
+      setSelectedId(nextFallback?.id || null);
+    }
   };
 
   const handleMoveItem = (idx, dir) => {
     if (!activeSubTab) return;
     const target = idx + dir;
     if (target < 0 || target >= currentList.length) return;
+    const movingId = currentList[idx]?.id;
     updateDraft((prev) => {
       const prevList = [...(getAtPath(prev, activeSubTab.path) || [])];
       const [moved] = prevList.splice(idx, 1);
       prevList.splice(target, 0, moved);
       return setAtPath(prev, activeSubTab.path, prevList);
     });
-    setSelectedIndex(target);
+    if (movingId) setSelectedId(movingId);
   };
 
   const handleItemFieldChange = (fieldKey, rawVal, fieldMeta = null) => {
-    if (!activeSubTab) return;
+    if (!activeSubTab || selectedIndex < 0) return;
+    const editIdx = selectedIndex;
     updateDraft((prev) => {
       const prevList = [...(getAtPath(prev, activeSubTab.path) || [])];
-      const existing = { ...prevList[selectedIndex] };
+      const existing = { ...prevList[editIdx] };
       existing[fieldKey] = rawVal;
       if (fieldMeta?.type === 'divisionSelect' && Array.isArray(prev.divisions)) {
         const match = prev.divisions.find((d) => d.title === rawVal);
@@ -610,7 +674,7 @@ export default function AdminPage() {
           existing.url = `https://www.youtube.com/watch?v=${ytId}`;
         }
       }
-      prevList[selectedIndex] = existing;
+      prevList[editIdx] = existing;
       return setAtPath(prev, activeSubTab.path, prevList);
     });
   };
@@ -636,41 +700,82 @@ export default function AdminPage() {
     return Array.from(new Set([...fromItems, ...saved]));
   };
 
-  const handleSaveSection = async () => {
-    if (!activeTab || !draft) return;
-    setSaving(true);
-    setStatusMessage(null);
-    try {
-      const res = await fetch(`/api/admin/content/${activeTab}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'vhs-admin',
-        },
-        body: JSON.stringify(draft),
-      });
-      const data = await res.json();
-      if (res.status === 401) {
-        content.setAdminAuthenticated(false);
-        setLoginError('सत्र समाप्त हो गया। कृपया पुनः लॉगिन करें। (Session expired)');
-        return;
+  const handleSaveSection = useCallback(
+    async ({ silent = false } = {}) => {
+      const tabAtStart = activeTabRef.current;
+      const payloadAtStart = draftRef.current;
+      if (savingRef.current || !tabAtStart || !payloadAtStart) return;
+
+      const versionAtStart = editVersionRef.current;
+      savingRef.current = true;
+      setSaving(true);
+      setAutosaveState('saving');
+      if (!silent) setStatusMessage(null);
+
+      try {
+        const res = await fetch(`/api/admin/content/${tabAtStart}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'vhs-admin',
+          },
+          body: JSON.stringify(payloadAtStart),
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          content.setAdminAuthenticated(false);
+          setAutosaveState('error');
+          setLoginError('सत्र समाप्त हो गया। कृपया पुनः लॉगिन करें। (Session expired)');
+          return;
+        }
+        if (!res.ok) {
+          setAutosaveState('error');
+          setStatusMessage({
+            type: 'error',
+            text: data?.error || 'सहेजने में त्रुटि हुई (Save failed).',
+          });
+          return;
+        }
+
+        content.applySectionLocally(tabAtStart, payloadAtStart, data.updatedAt);
+        refreshMedia();
+        const nowStr = new Date().toLocaleTimeString('en-IN', { hour12: false });
+        setLastSavedTime(nowStr);
+
+        if (editVersionRef.current === versionAtStart) {
+          setDirty(false);
+          setAutosaveState('saved');
+        } else {
+          setAutosaveState('pending');
+        }
+
+        if (!silent) {
+          setStatusMessage({
+            type: 'success',
+            text: 'परिवर्तन सफलतापूर्वक सहेजे गए और वेबसाइट पर लाइव प्रकाशित हो गए। (Saved & Published Live)',
+          });
+        }
+      } catch {
+        setAutosaveState('error');
+        setStatusMessage({
+          type: 'error',
+          text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका (Network error).',
+        });
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
       }
-      if (!res.ok) {
-        setStatusMessage({ type: 'error', text: data?.error || 'सहेजने में त्रुटि हुई (Save failed).' });
-        return;
-      }
-      setDirty(false);
-      await Promise.all([content.refreshContent(), refreshMedia()]);
-      setStatusMessage({
-        type: 'success',
-        text: 'परिवर्तन सफलतापूर्वक सहेजे गए और वेबसाइट पर लाइव प्रकाशित हो गए। (Saved & Published Live)',
-      });
-    } catch {
-      setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका (Network error).' });
-    } finally {
-      setSaving(false);
-    }
-  };
+    },
+    [content, refreshMedia]
+  );
+
+  useEffect(() => {
+    if (!authenticated || !activeTab || !dirty || saving) return undefined;
+    const timer = window.setTimeout(() => {
+      handleSaveSection({ silent: true });
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [authenticated, activeTab, dirty, saving, handleSaveSection]);
 
   const handleResetSection = async () => {
     if (!activeTab) return;
@@ -681,6 +786,7 @@ export default function AdminPage() {
     ) {
       return;
     }
+    savingRef.current = true;
     setSaving(true);
     setStatusMessage(null);
     try {
@@ -692,8 +798,11 @@ export default function AdminPage() {
         setStatusMessage({ type: 'error', text: 'पुनर्स्थापना विफल रही (Restore failed).' });
         return;
       }
+      editVersionRef.current += 1;
       setDirty(false);
-      setSelectedIndex(0);
+      setAutosaveState('idle');
+      setSelectedId(null);
+      setCreatedIds(new Set());
       await Promise.all([content.refreshContent(), refreshMedia()]);
       setDraft(cloneData(content.defaults[activeTab]));
       setStatusMessage({
@@ -703,6 +812,7 @@ export default function AdminPage() {
     } catch {
       setStatusMessage({ type: 'error', text: 'नेटवर्क त्रुटि: सर्वर से संपर्क नहीं हो सका (Network error).' });
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -755,19 +865,69 @@ export default function AdminPage() {
   const usedPercent = Math.min(100, (mediaState.usedBytes / (mediaState.maxBytes || 1)) * 100);
   const unusedCount = mediaState.items.filter((i) => !i.inUse).length;
 
-  const renderSaveFooter = () => (
-    <div className="admin-form-footer">
-      <button
-        type="button"
-        className="btn btn--primary"
-        onClick={handleSaveSection}
-        disabled={saving}
-      >
-        <ThemeIcon icon={FloppyDiskIcon} size={18} />
-        <span>
-          {saving ? 'सहेजा जा रहा है… (Saving…)' : 'सहेजें और प्रकाशित करें (Save & Publish)'}
+  const renderAutosavePill = () => {
+    if (autosaveState === 'saving') {
+      return (
+        <span className="admin-autosave-pill is-saving" role="status">
+          स्वतः सहेजा जा रहा है… (Auto-saving…)
         </span>
-      </button>
+      );
+    }
+    if (dirty || autosaveState === 'pending') {
+      return (
+        <span className="admin-autosave-pill is-pending" role="status">
+          5 सेकंड में स्वतः सहेजा जाएगा (Auto-saving in 5s…)
+        </span>
+      );
+    }
+    if (autosaveState === 'saved' && lastSavedTime) {
+      return (
+        <span className="admin-autosave-pill is-saved num" role="status">
+          स्वतः सहेजा गया {lastSavedTime} (Auto-saved)
+        </span>
+      );
+    }
+    return null;
+  };
+
+  const renderSaveFooter = (showQuickAdd = false) => (
+    <div className="admin-form-footer">
+      <div className="admin-footer-left">{renderAutosavePill()}</div>
+      <div className="hero-actions" style={{ paddingTop: 0 }}>
+        {showQuickAdd && categoryField && activeCategoryValue && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => handleAddItem(activeCategoryValue)}
+            disabled={saving}
+          >
+            <ThemeIcon icon={Add01Icon} size={17} />
+            <span>+ इसी श्रेणी में नया जोड़ें (+ Add in Same Category)</span>
+          </button>
+        )}
+        {showQuickAdd && !(categoryField && activeCategoryValue) && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => handleAddItem('')}
+            disabled={saving}
+          >
+            <ThemeIcon icon={Add01Icon} size={17} />
+            <span>+ नई प्रविष्टि जोड़ें (+ Add Another)</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => handleSaveSection({ silent: false })}
+          disabled={saving}
+        >
+          <ThemeIcon icon={FloppyDiskIcon} size={18} />
+          <span>
+            {saving ? 'सहेजा जा रहा है… (Saving…)' : 'सहेजें और प्रकाशित करें (Save & Publish)'}
+          </span>
+        </button>
+      </div>
     </div>
   );
 
@@ -996,9 +1156,7 @@ export default function AdminPage() {
                     <strong style={{ fontSize: 'var(--text-lg)' }}>
                       {activeTabMeta?.label} ({activeTabMeta?.labelEn})
                     </strong>
-                    {dirty && (
-                      <span className="admin-dirty"> (सहेजना शेष / Unsaved changes)</span>
-                    )}
+                    {renderAutosavePill()}
                   </div>
                 </div>
 
@@ -1031,7 +1189,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     className="btn btn--primary"
-                    onClick={handleSaveSection}
+                    onClick={() => handleSaveSection({ silent: false })}
                     disabled={saving}
                   >
                     <ThemeIcon icon={FloppyDiskIcon} size={17} />
@@ -1394,7 +1552,7 @@ export default function AdminPage() {
                         {activeSubTab.label}
                         {activeSubTab.labelEn ? ` / ${activeSubTab.labelEn}` : ''} ({currentList.length})
                       </h3>
-                      <button type="button" className="btn btn--primary" onClick={handleAddItem}>
+                      <button type="button" className="btn btn--primary" onClick={() => handleAddItem('')}>
                         <ThemeIcon icon={Add01Icon} size={17} />
                         <span>नई प्रविष्टि जोड़ें (Add New)</span>
                       </button>
@@ -1409,7 +1567,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             className="admin-item-select"
-                            onClick={() => handleSelectItem(idx)}
+                            onClick={() => handleSelectItem(item)}
                           >
                             <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त / Untitled)'}</strong>
                             <span className="muted">{item[activeSubTab.subtitleKey] || ''}</span>
@@ -1460,12 +1618,58 @@ export default function AdminPage() {
 
                   <div className="admin-card" ref={editorRef}>
                     <span className="admin-step-label">
-                      विवरण संपादित करें व नीचे सहेजें (Edit Details &amp; Save)
+                      विवरण संपादित करें (स्वतः सहेजा जाता है) / Edit Details (Auto-saves)
                     </span>
                     <h3 className="head-main">
                       <ThemeIcon icon={Edit02Icon} size={19} />
                       <span>संपादन प्रपत्र (Edit Selected Item)</span>
                     </h3>
+                    {activeItem && (
+                      <div
+                        className={`admin-edit-banner ${
+                          isNewItem ? 'admin-edit-banner--new' : 'admin-edit-banner--existing'
+                        }`}
+                      >
+                        <div>
+                          {isNewItem ? (
+                            <strong>नई प्रविष्टि जोड़ी जा रही है (Creating NEW Item)</strong>
+                          ) : (
+                            <>
+                              <strong>
+                                मौजूदा प्रविष्टि संपादित हो रही है (Editing EXISTING:{' '}
+                                {activeItem[activeSubTab.titleKey] || 'प्रविष्टि'}):
+                              </strong>{' '}
+                              <span>
+                                नया लेख जोड़ने के लिए यह बटन दबाएं, ताकि पुराना लेख न बदले। (To avoid
+                                overwriting this item, click below to add a new entry.)
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <div className="admin-editor-quick-actions">
+                          {categoryField && activeCategoryValue && (
+                            <button
+                              type="button"
+                              className="btn"
+                              onClick={() => handleAddItem(activeCategoryValue)}
+                            >
+                              <ThemeIcon icon={Add01Icon} size={16} />
+                              <span>
+                                + इसी श्रेणी में नया जोड़ें (Add New in "{activeCategoryValue}")
+                              </span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => handleAddItem('')}
+                          >
+                            <ThemeIcon icon={Add01Icon} size={16} />
+                            <span>+ खाली नई प्रविष्टि (+ Add Blank New)</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     {activeItem ? (
                       <div className="admin-form" style={{ marginTop: 'var(--space-md)' }}>
                         {activeSubTab.fields.map((field) => {
@@ -1567,7 +1771,7 @@ export default function AdminPage() {
                             </div>
                           );
                         })}
-                        {renderSaveFooter()}
+                        {renderSaveFooter(true)}
                       </div>
                     ) : (
                       <p className="muted" style={{ marginTop: 'var(--space-md)' }}>
