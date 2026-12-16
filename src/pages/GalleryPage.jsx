@@ -10,6 +10,7 @@ import Layout from '../components/Layout';
 import YouTubeIcon from '../components/YouTubeIcon';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import SmartLink from '../components/SmartLink';
+import Pagination, { DEFAULT_PAGE_SIZE } from '../components/Pagination';
 import VideoGallerySection from '../components/VideoGallerySection';
 import AccordionGallery from '../components/reactbits/AccordionGallery';
 import Masonry from '../components/reactbits/Masonry';
@@ -20,6 +21,7 @@ export default function GalleryPage() {
   const { gallery: galleryData } = useContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const [cuttingCategory, setCuttingCategory] = useState('सभी');
+  const [cuttingPage, setCuttingPage] = useState(1);
 
   const categories = useMemo(() => {
     const set = new Set(galleryData.photos.map((p) => p.category));
@@ -45,6 +47,14 @@ export default function GalleryPage() {
         ? galleryData.pressCuttings
         : galleryData.pressCuttings.filter((c) => c.category === cuttingCategory),
     [cuttingCategory, galleryData.pressCuttings]
+  );
+  const safeCuttingPage = Math.min(
+    cuttingPage,
+    Math.max(1, Math.ceil(filteredCuttings.length / DEFAULT_PAGE_SIZE))
+  );
+  const pagedCuttings = filteredCuttings.slice(
+    (safeCuttingPage - 1) * DEFAULT_PAGE_SIZE,
+    safeCuttingPage * DEFAULT_PAGE_SIZE
   );
 
   const filteredPhotos = useMemo(
@@ -139,7 +149,10 @@ export default function GalleryPage() {
                   role="tab"
                   type="button"
                   aria-selected={cuttingCategory === cat}
-                  onClick={() => setCuttingCategory(cat)}
+                  onClick={() => {
+                    setCuttingCategory(cat);
+                    setCuttingPage(1);
+                  }}
                 >
                   {cat}
                 </button>
@@ -164,7 +177,7 @@ export default function GalleryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredCuttings.map((item) => {
+                  {pagedCuttings.map((item) => {
                     const hasLink = Boolean((item.link || '').trim());
                     return (
                       <tr key={item.id}>
@@ -206,6 +219,14 @@ export default function GalleryPage() {
                 </tbody>
               </table>
             </div>
+
+            <Pagination
+              totalItems={filteredCuttings.length}
+              currentPage={safeCuttingPage}
+              onPageChange={setCuttingPage}
+              scrollTargetId="press-cuttings"
+              label="प्रेस कतरन पृष्ठ नेविगेशन (Press Cuttings Pagination)"
+            />
           </div>
 
           <div className="split-media">

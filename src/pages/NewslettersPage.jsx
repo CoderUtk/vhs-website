@@ -8,12 +8,14 @@ import {
 } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
+import Pagination, { DEFAULT_PAGE_SIZE } from '../components/Pagination';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
 
 export default function NewslettersPage() {
   const { newsletters } = useContent();
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const q = query.trim().toLowerCase();
   const issues = (newsletters.issues || []).filter(
@@ -26,6 +28,8 @@ export default function NewslettersPage() {
       (item.content || '').toLowerCase().includes(q) ||
       (item.date || '').toLowerCase().includes(q)
   );
+  const safePage = Math.min(page, Math.max(1, Math.ceil(issues.length / DEFAULT_PAGE_SIZE)));
+  const pagedIssues = issues.slice((safePage - 1) * DEFAULT_PAGE_SIZE, safePage * DEFAULT_PAGE_SIZE);
 
   return (
     <Layout>
@@ -95,7 +99,10 @@ export default function NewslettersPage() {
               aria-label="न्यूज़लेटर अंक खोजें"
               placeholder="विषय, अंक या दिनांक खोजें…"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
 
@@ -124,7 +131,7 @@ export default function NewslettersPage() {
                 </tr>
               </thead>
               <tbody>
-                {issues.map((item) => {
+                {pagedIssues.map((item) => {
                   const hasFullContent = Boolean((item.content || '').trim());
                   return (
                     <tr key={item.id}>
@@ -183,6 +190,14 @@ export default function NewslettersPage() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            totalItems={issues.length}
+            currentPage={safePage}
+            onPageChange={setPage}
+            scrollTargetId="issues"
+            label="न्यूज़लेटर पृष्ठ नेविगेशन (Newsletter Pagination)"
+          />
         </div>
       </section>
     </Layout>

@@ -12,6 +12,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
+import Pagination, { DEFAULT_PAGE_SIZE } from '../components/Pagination';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import Folder from '../components/reactbits/Folder';
 import { useContent } from '../context/ContentContext';
@@ -25,8 +26,11 @@ const LIBRARY_TABS = [
 export default function PublicationsPage() {
   const { publications: publicationsData, newsletters } = useContent();
   const [articleQuery, setArticleQuery] = useState('');
+  const [latestPage, setLatestPage] = useState(1);
   const [repoCategory, setRepoCategory] = useState('सभी');
+  const [repoPage, setRepoPage] = useState(1);
   const [libTab, setLibTab] = useState('books');
+  const [writingsPage, setWritingsPage] = useState(1);
   const [selectedDoc, setSelectedDoc] = useState('');
   const libTabRefs = useRef([]);
 
@@ -40,6 +44,14 @@ export default function PublicationsPage() {
           item.author.toLowerCase().includes(aq) ||
           item.title.toLowerCase().includes(aq)
       );
+  const safeLatestPage = Math.min(
+    latestPage,
+    Math.max(1, Math.ceil(filteredLatest.length / DEFAULT_PAGE_SIZE))
+  );
+  const pagedLatest = filteredLatest.slice(
+    (safeLatestPage - 1) * DEFAULT_PAGE_SIZE,
+    safeLatestPage * DEFAULT_PAGE_SIZE
+  );
 
   const validRepo = (publicationsData.publishedRepository || []).filter((item) =>
     Boolean((item.article || item.pdfUrl || item.content || item.link || '').trim())
@@ -52,6 +64,24 @@ export default function PublicationsPage() {
     repoCategory === 'सभी'
       ? validRepo
       : validRepo.filter((item) => (item.category || '').trim() === repoCategory);
+  const safeRepoPage = Math.min(
+    repoPage,
+    Math.max(1, Math.ceil(filteredRepo.length / DEFAULT_PAGE_SIZE))
+  );
+  const pagedRepo = filteredRepo.slice(
+    (safeRepoPage - 1) * DEFAULT_PAGE_SIZE,
+    safeRepoPage * DEFAULT_PAGE_SIZE
+  );
+
+  const writingsList = publicationsData.library.publishedWritings || [];
+  const safeWritingsPage = Math.min(
+    writingsPage,
+    Math.max(1, Math.ceil(writingsList.length / DEFAULT_PAGE_SIZE))
+  );
+  const pagedWritings = writingsList.slice(
+    (safeWritingsPage - 1) * DEFAULT_PAGE_SIZE,
+    safeWritingsPage * DEFAULT_PAGE_SIZE
+  );
 
   const handleLibKeyDown = (e, idx) => {
     const len = LIBRARY_TABS.length;
@@ -132,7 +162,10 @@ export default function PublicationsPage() {
               aria-label="नवीनतम आलेख खोजें"
               placeholder="विषय, श्रेणी या लेखक खोजें…"
               value={articleQuery}
-              onChange={(e) => setArticleQuery(e.target.value)}
+              onChange={(e) => {
+                setArticleQuery(e.target.value);
+                setLatestPage(1);
+              }}
             />
           </div>
 
@@ -161,7 +194,7 @@ export default function PublicationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredLatest.map((item) => {
+                {pagedLatest.map((item) => {
                   const hasContent = Boolean((item.content || '').trim());
                   return (
                     <tr key={item.id}>
@@ -219,6 +252,14 @@ export default function PublicationsPage() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            totalItems={filteredLatest.length}
+            currentPage={safeLatestPage}
+            onPageChange={setLatestPage}
+            scrollTargetId="samagri"
+            label="नवीनतम आलेख पृष्ठ नेविगेशन (Latest Articles Pagination)"
+          />
         </div>
       </section>
 
@@ -245,7 +286,10 @@ export default function PublicationsPage() {
                 role="tab"
                 type="button"
                 aria-selected={repoCategory === cat}
-                onClick={() => setRepoCategory(cat)}
+                onClick={() => {
+                  setRepoCategory(cat);
+                  setRepoPage(1);
+                }}
               >
                 {cat}
               </button>
@@ -271,7 +315,7 @@ export default function PublicationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRepo.map((item) => {
+                {pagedRepo.map((item) => {
                   const hasContent = Boolean((item.content || '').trim());
                   return (
                     <tr key={item.id}>
@@ -332,6 +376,14 @@ export default function PublicationsPage() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            totalItems={filteredRepo.length}
+            currentPage={safeRepoPage}
+            onPageChange={setRepoPage}
+            scrollTargetId="bhandar"
+            label="प्रकाशित आलेख भंडार पृष्ठ नेविगेशन (Repository Pagination)"
+          />
         </div>
       </section>
 
@@ -479,7 +531,7 @@ export default function PublicationsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {publicationsData.library.publishedWritings.map((w) => (
+                    {pagedWritings.map((w) => (
                       <tr key={w.id}>
                         <td data-label="प्रकाशित लेख">
                           {w.pdfUrl ? (
@@ -508,6 +560,15 @@ export default function PublicationsPage() {
                   </tbody>
                 </table>
               </div>
+            )}
+            {libTab === 'writings' && (
+              <Pagination
+                totalItems={writingsList.length}
+                currentPage={safeWritingsPage}
+                onPageChange={setWritingsPage}
+                scrollTargetId="books"
+                label="प्रकाशित लेख पृष्ठ नेविगेशन (Published Writings Pagination)"
+              />
             )}
           </div>
 
