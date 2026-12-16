@@ -453,6 +453,7 @@ export default function AdminPage() {
   const [draft, setDraft] = useState(() => (activeTab ? cloneData(content[activeTab]) : null));
   const [selectedId, setSelectedId] = useState(null);
   const [createdIds, setCreatedIds] = useState(() => new Set());
+  const [justSavedMeta, setJustSavedMeta] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [autosaveState, setAutosaveState] = useState('idle'); // 'idle' | 'pending' | 'saving' | 'saved' | 'error'
@@ -507,6 +508,7 @@ export default function AdminPage() {
       setDraft(cloneData(content[activeTab]));
       setSelectedId(null);
       setCreatedIds(new Set());
+      setJustSavedMeta(null);
       setDirty(false);
       setAutosaveState('idle');
       setStatusMessage(null);
@@ -528,6 +530,7 @@ export default function AdminPage() {
     setSubTabIndex(0);
     setSelectedId(null);
     setCreatedIds(new Set());
+    setJustSavedMeta(null);
     setDirty(false);
     setAutosaveState('idle');
     setStatusMessage(null);
@@ -544,9 +547,11 @@ export default function AdminPage() {
   const handleSelectSubTab = (idx) => {
     setSubTabIndex(idx);
     setSelectedId(null);
+    setJustSavedMeta(null);
   };
 
   const handleSelectItem = (item) => {
+    setJustSavedMeta(null);
     setSelectedId(item?.id || null);
     if (window.innerWidth <= 960 && editorRef.current) {
       editorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -598,19 +603,24 @@ export default function AdminPage() {
   const currentList = activeSubTab && draft ? getAtPath(draft, activeSubTab.path) || [] : [];
   const matchedIdx =
     selectedId !== null ? currentList.findIndex((item) => item.id === selectedId) : -1;
-  const selectedIndex = matchedIdx >= 0 ? matchedIdx : currentList.length > 0 ? 0 : -1;
+  const selectedIndex = matchedIdx;
   const activeItem = selectedIndex >= 0 ? currentList[selectedIndex] : null;
   const categoryField = activeSubTab
     ? activeSubTab.fields.find((f) => f.type === 'categorySelect' || f.type === 'divisionSelect')
     : null;
   const activeCategoryValue = categoryField && activeItem ? (activeItem[categoryField.key] || '') : '';
-  const isNewItem = Boolean(
-    activeItem &&
-      (createdIds.has(activeItem.id) || !(activeItem[activeSubTab?.titleKey] || '').trim())
-  );
+  const isNewItem = Boolean(activeItem && createdIds.has(activeItem.id));
+
+  const selectedIdRef = useRef(selectedId);
+  const activeSubTabRef = useRef(activeSubTab);
+  const categoryFieldRef = useRef(categoryField);
+  selectedIdRef.current = selectedId;
+  activeSubTabRef.current = activeSubTab;
+  categoryFieldRef.current = categoryField;
 
   const handleAddItem = (presetCategory = '') => {
     if (!activeSubTab || !draft) return;
+    setJustSavedMeta(null);
     const newItem = buildEmptyItem(activeTab, activeSubTab, draft, presetCategory);
     setCreatedIds((prev) => {
       const next = new Set(prev);
@@ -630,15 +640,16 @@ export default function AdminPage() {
   const handleDeleteItem = (idx) => {
     if (!activeSubTab) return;
     const targetId = currentList[idx]?.id;
-    const remaining = currentList.filter((_, i) => i !== idx);
-    const nextFallback = remaining[Math.min(idx, Math.max(0, remaining.length - 1))];
     updateDraft((prev) => {
       const prevList = getAtPath(prev, activeSubTab.path) || [];
       const nextList = prevList.filter((_, i) => i !== idx);
       return setAtPath(prev, activeSubTab.path, nextList);
     });
-    if (!selectedId || selectedId === targetId) {
-      setSelectedId(nextFallback?.id || null);
+    if (selectedId === targetId) {
+      setSelectedId(null);
+    }
+    if (justSavedMeta?.id === targetId) {
+      setJustSavedMeta(null);
     }
   };
 
@@ -749,6 +760,35 @@ export default function AdminPage() {
           setAutosaveState('pending');
         }
 
+        const curSub = activeSubTabRef.current;
+        const curCatField = categoryFieldRef.current;
+        const curSelectedId = selectedIdRef.current;
+        if (curSub) {
+          const savedList = getAtPath(payloadAtStart, curSub.path) || [];
+          const titledIds = new Set(
+            savedList
+              .filter((it) => Boolean((it?.[curSub.titleKey] || '').trim()))
+              .map((it) => it.id)
+          );
+          setCreatedIds((prev) => {
+            const next = new Set();
+            for (const id of prev) {
+              if (!titledIds.has(id)) next.add(id);
+            }
+            return next;
+          });
+
+          if (!silent && curSelectedId) {
+            const savedItem = savedList.find((it) => it.id === curSelectedId);
+            setJustSavedMeta({
+              id: curSelectedId,
+              title: (savedItem?.[curSub.titleKey] || '').trim() || 'प्रविष्टि',
+              category: curCatField ? (savedItem?.[curCatField.key] || '').trim() : '',
+            });
+            setSelectedId(null);
+          }
+        }
+
         if (!silent) {
           setStatusMessage({
             type: 'success',
@@ -803,6 +843,7 @@ export default function AdminPage() {
       setAutosaveState('idle');
       setSelectedId(null);
       setCreatedIds(new Set());
+      setJustSavedMeta(null);
       await Promise.all([content.refreshContent(), refreshMedia()]);
       setDraft(cloneData(content.defaults[activeTab]));
       setStatusMessage({
@@ -1570,9 +1611,23 @@ export default function AdminPage() {
                             onClick={() => handleSelectItem(item)}
                           >
                             <strong>{item[activeSubTab.titleKey] || '(शीर्षक रिक्त / Untitled)'}</strong>
-                            <span className="muted">{item[activeSubTab.subtitleKey] || ''}</span>
+                            {item[activeSubTab.subtitleKey] && (
+                              <span className="muted">{item[activeSubTab.subtitleKey]}</span>
+                            )}
+                            {categoryField && item[categoryField.key] && categoryField.key !== activeSubTab.subtitleKey && (
+                              <span className="admin-item-cat">{item[categoryField.key]}</span>
+                            )}
                           </button>
                           <div className="admin-row-actions">
+                            <button
+                              type="button"
+                              className="table-action admin-edit-row-btn inline-icon-link"
+                              onClick={() => handleSelectItem(item)}
+                              title="संपादित करें (Edit)"
+                            >
+                              <ThemeIcon icon={Edit02Icon} size={14} />
+                              <span>संपादित करें (Edit)</span>
+                            </button>
                             <button
                               type="button"
                               className="table-action inline-icon-link"
@@ -1636,7 +1691,7 @@ export default function AdminPage() {
                           ) : (
                             <>
                               <strong>
-                                मौजूदा प्रविष्टि संपादित हो रही है (Editing EXISTING:{' '}
+                                सहेजा जा चुका है (Saved : Editing EXISTING:{' '}
                                 {activeItem[activeSubTab.titleKey] || 'प्रविष्टि'}):
                               </strong>{' '}
                               <span>
@@ -1773,10 +1828,76 @@ export default function AdminPage() {
                         })}
                         {renderSaveFooter(true)}
                       </div>
+                    ) : justSavedMeta ? (
+                      <div className="admin-saved-card" role="status">
+                        <div className="admin-edit-banner admin-edit-banner--new" style={{ marginTop: 0 }}>
+                          <strong>सफलतापूर्वक सहेजा गया और प्रकाशित हो गया! (Saved &amp; Published Live)</strong>
+                          <div style={{ marginTop: '4px' }}>
+                            <strong>{justSavedMeta.title}</strong>
+                            {justSavedMeta.category && (
+                              <span className="muted" style={{ marginLeft: '8px' }}>
+                                ({justSavedMeta.category})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <p className="muted">
+                          अगला कदम चुनें: नया लेख जोड़ें ताकि पिछला लेख सुरक्षित रहे। (Choose next step so the saved entry is not overwritten.)
+                        </p>
+                        <div className="admin-saved-actions">
+                          {categoryField && justSavedMeta.category && (
+                            <button
+                              type="button"
+                              className="btn btn--primary"
+                              onClick={() => handleAddItem(justSavedMeta.category)}
+                            >
+                              <ThemeIcon icon={Add01Icon} size={17} />
+                              <span>
+                                + इसी श्रेणी में एक और नया जोड़ें (+ Add Another in "{justSavedMeta.category}")
+                              </span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => handleAddItem('')}
+                          >
+                            <ThemeIcon icon={Add01Icon} size={17} />
+                            <span>+ खाली नई प्रविष्टि जोड़ें (+ Add Blank New)</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
+                              const targetId = justSavedMeta.id;
+                              setJustSavedMeta(null);
+                              setSelectedId(targetId);
+                            }}
+                          >
+                            <ThemeIcon icon={Edit02Icon} size={17} />
+                            <span>इसी लेख को पुनः संपादित करें (Re-open Saved Item)</span>
+                          </button>
+                        </div>
+                      </div>
                     ) : (
-                      <p className="muted" style={{ marginTop: 'var(--space-md)' }}>
-                        बाएं पैनल से किसी प्रविष्टि का चयन करें या नई प्रविष्टि जोड़ें। (Select an item from the left panel or add a new entry.)
-                      </p>
+                      <div className="admin-empty-editor">
+                        <p>
+                          बाएँ पैनल से किसी मौजूदा लेख को बदलने के लिए <strong>संपादित करें (Edit)</strong> दबाएं, या नया लेख जोड़ने के लिए नीचे बटन दबाएं।
+                        </p>
+                        <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
+                          Click Edit on any row on the left to modify an existing item, or add a new entry below without overwriting old articles.
+                        </p>
+                        <div className="admin-saved-actions">
+                          <button
+                            type="button"
+                            className="btn btn--primary"
+                            onClick={() => handleAddItem('')}
+                          >
+                            <ThemeIcon icon={Add01Icon} size={18} />
+                            <span>+ नई प्रविष्टि जोड़ें (+ Add New)</span>
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>

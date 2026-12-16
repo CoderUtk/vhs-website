@@ -2242,3 +2242,37 @@ body {
     color: var(--color-muted);
   }
 }
+
+.admin-item-cat {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--color-ink-2);
+}
+
+.admin-edit-row-btn {
+  font-weight: 700;
+  color: var(--color-accent-deep);
+}
+
+.admin-empty-editor,
+.admin-saved-card {
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.admin-saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.admin-saved-actions .btn {
+  min-height: 44px;
+}

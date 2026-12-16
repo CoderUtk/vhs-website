@@ -27,14 +27,25 @@
   ],
   "publishedRepository": [
     {
-      "id": "repo-1797265950290",
-      "category": "भाषा-बोली, अष्टम अनुसूची व भाषा-विभाजन",
+      "id": "repo-1797354989223-16kj",
+      "category": "विधि और न्याय में  भारतीय भाषाएँ",
       "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
       "date": "",
-      "article": "हिंदी की मुट्ठी ।",
+      "article": "कानूनी अधिकारों का हनन",
       "link": "",
       "coverImage": "",
-      "pdfUrl": "/api/media/pdfs/1797265950290-8ae829c093f9.pdf",
+      "pdfUrl": "/api/media/pdfs/1797355354799-85384006cc24.pdf",
+      "content": ""
+    },
+    {
+      "id": "repo-1797346872439-2wih",
+      "category": "विधि और न्याय में  भारतीय भाषाएँ",
+      "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
+      "date": "",
+      "article": "भारत-भाषा और संविधान",
+      "link": "",
+      "coverImage": "",
+      "pdfUrl": "/api/media/pdfs/1797346926970-2472e8aed74a.pdf",
       "content": ""
     },
     {
@@ -60,14 +71,47 @@
       "content": ""
     },
     {
-      "id": "repo-1797159264876",
-      "category": "शिक्षा और भारतीय भाषाएँ",
-      "author": "",
+      "id": "repo-1797355181750-nyay",
+      "category": "विधि और न्याय में  भारतीय भाषाएँ",
+      "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
       "date": "",
-      "article": "",
+      "article": "जनभाषा में न्याय के लिए न्यायिक आयोग का गठन",
       "link": "",
       "coverImage": "",
-      "pdfUrl": "",
+      "pdfUrl": "/api/media/pdfs/1797355181750-b5029fef78f2.pdf",
+      "content": ""
+    },
+    {
+      "id": "repo-1797346510771-kdm",
+      "category": "विधि और न्याय में  भारतीय भाषाएँ",
+      "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
+      "date": "",
+      "article": "कदम कदम जनभाषा में न्याय की ओर बढ़ रहे हैं हम",
+      "link": "",
+      "coverImage": "",
+      "pdfUrl": "/api/media/pdfs/1797346510771-85b39d78dcbb.pdf",
+      "content": ""
+    },
+    {
+      "id": "repo-1797345838582-phl",
+      "category": "शिक्षा और भारतीय भाषाएँ",
+      "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
+      "date": "",
+      "article": "अच्छी है पहल पर कैसे होगी सफल...",
+      "link": "",
+      "coverImage": "",
+      "pdfUrl": "/api/media/pdfs/1797345838582-b372f0dd8f68.pdf",
+      "content": ""
+    },
+    {
+      "id": "repo-1797265950290",
+      "category": "भाषा-बोली, अष्टम अनुसूची व भाषा-विभाजन",
+      "author": "डॉ. मोतीलाल गुप्ता 'आदित्य'",
+      "date": "",
+      "article": "हिंदी की मुट्ठी ।",
+      "link": "",
+      "coverImage": "",
+      "pdfUrl": "/api/media/pdfs/1797265950290-8ae829c093f9.pdf",
       "content": ""
     }
   ],
