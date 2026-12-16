@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award01Icon,
@@ -7,12 +8,29 @@ import {
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
+import YouTubeIcon from '../components/YouTubeIcon';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
+import CircularGallery from '../components/reactbits/CircularGallery';
+import CountUp from '../components/reactbits/CountUp';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
 import { useContent } from '../context/ContentContext';
-import { getInitials } from '../utils/mediaTools';
 
 export default function AboutPage() {
-  const { site, about } = useContent();
+  const { site, about, newsletters } = useContent();
+  const [activeMemberIdx, setActiveMemberIdx] = useState(0);
+
+  const committeeMembers = about.executiveCommittee || [];
+  const committeeItems = committeeMembers.map((member) => ({
+    image: member.photo || '/logo/Latest%20LOGO%20-%20small.jpg',
+    text: member.name,
+    description: member.role,
+    alt: `${member.name} (${member.role})`,
+  }));
+  const safeMemberIdx = Math.min(
+    activeMemberIdx,
+    Math.max(0, committeeItems.length - 1)
+  );
   const credits = (
     <>
       Photographs:{' '}
@@ -46,6 +64,10 @@ export default function AboutPage() {
                 <ThemeIcon icon={Globe02Icon} size={18} />
                 <span>विकिपीडिया पृष्ठ देखें</span>
               </a>
+              <a className="btn" href="#contact">
+                <ThemeIcon icon={Mail01Icon} size={18} />
+                <span>संपर्क करें</span>
+              </a>
             </div>
           </div>
         </div>
@@ -59,6 +81,32 @@ export default function AboutPage() {
               'विदेशी भाषा के बंधन से मुक्त होकर जनभाषा और भारतीय भाषाओं के माध्यम से ही ज्ञान-विज्ञान, शिक्षा, रोजगार व संस्कृति का विकास संभव है।'}
           </p>
           <p className="caption" style={{ marginTop: 'var(--space-lg)' }}>{about.community}</p>
+          <div className="impact-grid" style={{ marginTop: 'var(--space-xl)' }}>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={12500} separator="," suffix="+" duration={1.3} />
+              </span>
+              <span className="impact-label">कुल भाषा-प्रेमी सदस्य</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={8500} separator="," suffix="+" duration={1.3} />
+              </span>
+              <span className="impact-label">गूगल ई-मेल समूह सदस्य</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={4000} separator="," suffix="+" duration={1.2} />
+              </span>
+              <span className="impact-label">सोशल मीडिया समूह सदस्य</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={committeeMembers.length || 12} duration={0.9} />
+              </span>
+              <span className="impact-label">केंद्रीय कार्य-समिति सदस्य</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -77,20 +125,34 @@ export default function AboutPage() {
             <p className="lead">सांस्कृतिक धरोहर, ई-गवर्नेंस और आधुनिक संवाद के बीच सेतु बनाने वाले मुख्य कार्यक्षेत्र।</p>
           </div>
 
-          <ul className="ledger">
+          <AnimatedContent
+            className="pillars-grid"
+            distance={18}
+            duration={0.45}
+            stagger={0.07}
+            threshold={0.08}
+          >
             {(about.pillars || []).map((pillar) => (
-              <li className="ledger-row" key={pillar.id || pillar.index}>
+              <SpotlightCard
+                key={pillar.id || pillar.index}
+                className="vhs-spotlight vhs-spotlight--paper2"
+                theme="light"
+                spotlightColor="#2b45a8"
+                intensity={0.08}
+              >
                 <span className="ledger-index">{pillar.index}</span>
-                <span className="ledger-title">{pillar.title}</span>
-                <span className="ledger-desc">{pillar.description}</span>
+                <h3>{pillar.title}</h3>
+                <p style={{ color: 'var(--color-ink-2)' }}>{pillar.description}</p>
                 {pillar.link && (
-                  <Link className="ledger-link" to={pillar.link}>
-                    {pillar.linkLabel || 'विवरण देखें'}
-                  </Link>
+                  <div style={{ marginTop: 'auto' }}>
+                    <Link className="ledger-link" to={pillar.link}>
+                      {pillar.linkLabel || 'विवरण देखें'} →
+                    </Link>
+                  </div>
                 )}
-              </li>
+              </SpotlightCard>
             ))}
-          </ul>
+          </AnimatedContent>
         </div>
       </section>
 
@@ -109,30 +171,38 @@ export default function AboutPage() {
             <p className="lead">वैश्विक हिंदी सम्मेलन का संचालन करने वाली केंद्रीय कार्य-समिति एवं मार्गदर्शक मंडल।</p>
           </div>
 
-          <div className="people-grid">
-            {(about.executiveCommittee || []).map((member, idx) => (
-              <article className="person-card" key={member.id || `${member.role}-${idx}`}>
-                <div className="person-media">
-                  {member.photo ? (
-                    <img
-                      className="person-avatar"
-                      src={member.photo}
-                      alt={member.name}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="person-initials" aria-hidden="true">
-                      {getInitials(member.name)}
-                    </span>
-                  )}
-                </div>
-                <div className="person-body">
-                  <span className="ledger-index">{member.role}</span>
-                  <h3 className="person-name">{member.name}</h3>
-                </div>
-              </article>
-            ))}
-          </div>
+          {committeeItems.length > 0 && (
+            <>
+              <div className="committee-carousel-wrap">
+                <CircularGallery
+                  items={committeeItems}
+                  bend={2.5}
+                  textColor="#2a1f18"
+                  font="700 28px 'Noto Sans Devanagari', sans-serif"
+                  borderRadius={0.05}
+                  scrollEase={0.06}
+                  autoScroll={0.8}
+                  selectedIndex={safeMemberIdx}
+                  onActiveChange={(idx) => setActiveMemberIdx(idx)}
+                />
+              </div>
+
+              <div className="committee-roster" aria-label="पदाधिकारी त्वरित चयन (Quick Select)">
+                {committeeItems.map((m, idx) => (
+                  <button
+                    key={committeeMembers[idx]?.id || `${m.description}-${idx}`}
+                    type="button"
+                    className={`committee-roster-btn${safeMemberIdx === idx ? ' is-active' : ''}`}
+                    aria-pressed={safeMemberIdx === idx}
+                    onClick={() => setActiveMemberIdx(idx)}
+                  >
+                    <strong>{m.text}</strong>
+                    <span>{m.description}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
           <ul className="ledger" style={{ marginTop: 'var(--space-2xl)' }}>
             <li className="ledger-row">
@@ -177,21 +247,80 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section band--paper" aria-labelledby="contact-title">
+      <section className="section band--paper" id="contact" aria-labelledby="contact-title">
         <div className="container split">
           <div className="split-copy">
             <h2 id="contact-title">
               <span className="head-main">
                 <SectionIcon icon={Mail01Icon} />
-                <span>संगठन संपर्क विवरण</span>
+                <span>संपर्क करें</span>
               </span>
               <span className="head-en" lang="en" translate="no">
-                Organization Contact Details
+                Contact Us &amp; Organization Details
               </span>
             </h2>
             <p className="lead">देश-विदेश के सभी भारतीय-भाषा प्रेमी बिना किसी शुल्क के इस भाषा-संवर्धन प्रयास से जुड़ सकते हैं।</p>
-            <p>पंजीकृत कार्यक्षेत्र: {site.contact.address}</p>
-            <p>संपर्क ईमेल एवं दूरभाष: <span className="fill" data-fill="contact">{site.contact.emailPhone}</span></p>
+            <dl className="contact-details-list">
+              <div>
+                <dt>पंजीकृत कार्यक्षेत्र (Registered Office)</dt>
+                <dd>{site.contact?.address}</dd>
+              </div>
+              <div>
+                <dt>संपर्क ईमेल एवं दूरभाष (Email &amp; Phone)</dt>
+                <dd>{site.contact?.emailPhone}</dd>
+              </div>
+              {(newsletters?.googleGroupUrl || newsletters?.subscribeEmail) && (
+                <div>
+                  <dt>गूगल ई-मेल समूह (Google Group)</dt>
+                  <dd className="hero-actions" style={{ paddingTop: 0 }}>
+                    {newsletters.googleGroupUrl && (
+                      <a
+                        className="action-pill"
+                        href={newsletters.googleGroupUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ThemeIcon icon={Globe02Icon} size={16} />
+                        <span>गूगल समूह खोलें</span>
+                      </a>
+                    )}
+                    {newsletters.subscribeEmail && (
+                      <a className="action-pill" href={`mailto:${newsletters.subscribeEmail}`}>
+                        <ThemeIcon icon={Mail01Icon} size={16} />
+                        <span>{newsletters.subscribeEmail}</span>
+                      </a>
+                    )}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>आधिकारिक चैनल (Official Channels)</dt>
+                <dd className="hero-actions" style={{ paddingTop: 0 }}>
+                  {site.youtubeUrl && (
+                    <a
+                      className="action-pill"
+                      href={site.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <YouTubeIcon size={18} />
+                      <span>यूट्यूब ({site.youtubeHandle})</span>
+                    </a>
+                  )}
+                  {site.wikipediaUrl && (
+                    <a
+                      className="action-pill"
+                      href={site.wikipediaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ThemeIcon icon={Globe02Icon} size={16} />
+                      <span>विकिपीडिया</span>
+                    </a>
+                  )}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           <div className="split-media">

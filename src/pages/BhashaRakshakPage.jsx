@@ -12,6 +12,8 @@ import {
 import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
+import GlideSelect from '../components/reactbits/GlideSelect';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
 import { useContent } from '../context/ContentContext';
 import { getInitials } from '../utils/mediaTools';
@@ -82,6 +84,16 @@ export default function BhashaRakshakPage() {
           d.summary.toLowerCase().includes(q) ||
           d.role.toLowerCase().includes(q)
       );
+
+  const profileCategoryOptions = ['सभी', ...rakshakData.divisions.map((d) => d.title)].map((cat) => ({
+    value: cat,
+    label: cat,
+    tag: String(
+      cat === 'सभी'
+        ? rakshakData.profiles.length
+        : rakshakData.profiles.filter((p) => p.category === cat).length
+    ),
+  }));
 
   const credits = (
     <>
@@ -211,21 +223,20 @@ export default function BhashaRakshakPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
-
-          <div className="seg" role="tablist" aria-label="परिचय श्रेणी फ़िल्टर">
-            {['सभी', ...rakshakData.divisions.map((d) => d.title)].map((cat) => (
-              <button
-                key={cat}
-                className="tab"
-                role="tab"
-                type="button"
-                aria-selected={profileCategory === cat}
-                onClick={() => setProfileCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+            <div className="vhs-filter-control">
+              <span className="vhs-filter-label">श्रेणी फ़िल्टर:</span>
+              <GlideSelect
+                className="vhs-glide-select"
+                ariaLabel="परिचय श्रेणी फ़िल्टर"
+                options={profileCategoryOptions}
+                value={profileCategory}
+                onChange={(val) => setProfileCategory(val)}
+                menuWidth={320}
+                align="right"
+                radius={2}
+                size="md"
+              />
+            </div>
           </div>
 
           <div className="filter-status-bar" role="status" aria-live="polite">
@@ -237,7 +248,14 @@ export default function BhashaRakshakPage() {
             </span>
           </div>
 
-          <div className="people-grid">
+          <AnimatedContent
+            key={`${profileCategory}-${q}`}
+            trigger="mount"
+            distance={14}
+            duration={0.34}
+            stagger={0.035}
+            className="people-grid"
+          >
             {filteredProfiles.map((profile) => {
               const hasPortrait =
                 profile.image && !profile.image.includes('Latest%20LOGO');
@@ -270,7 +288,7 @@ export default function BhashaRakshakPage() {
             {!filteredProfiles.length && (
               <p className="muted">कोई मेल खाने वाली परिचय प्रविष्टि नहीं मिली।</p>
             )}
-          </div>
+          </AnimatedContent>
         </div>
       </section>
 

@@ -286,6 +286,7 @@ export default function Layout({ children, credits, pageTitle }) {
             <ul className="footer-links">
               <li><Link to="/">मुख्य पृष्ठ (Home)</Link></li>
               <li><Link to="/about">हमारे बारे में (About Us)</Link></li>
+              <li><Link to="/about#contact">संपर्क करें (Contact Us)</Link></li>
               <li><Link to="/karyakram#vhs">वैश्विक हिंदी सम्मेलन कार्यक्रम</Link></li>
               <li><Link to="/karyakram#indian-languages">भारतीय भाषाओं के नए कार्यक्रम</Link></li>
               <li><Link to="/prakashan#samagri">नवीनतम आलेख एवं सामग्री</Link></li>

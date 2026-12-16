@@ -2,12 +2,23 @@ import { useState } from 'react';
 import { Calendar03Icon, Globe02Icon } from '@hugeicons/core-free-icons';
 import Layout from '../components/Layout';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
+import Stepper, { Step } from '../components/reactbits/Stepper';
 import { useContent } from '../context/ContentContext';
+
+const MILESTONE_IDS = ['vhs-2012', 'vhs-2014', 'vhs-2016-jan', 'vhs-2018', 'vhs-2019', 'vhs-2020'];
 
 export default function ProgramsPage() {
   const { programs: programsData } = useContent();
   const [query, setQuery] = useState('');
+  const [milestoneStep, setMilestoneStep] = useState(1);
   const q = query.trim().toLowerCase();
+
+  const milestones = (() => {
+    const byId = new Map(programsData.vhsPrograms.map((p) => [p.id, p]));
+    const picked = MILESTONE_IDS.map((id) => byId.get(id)).filter(Boolean);
+    return picked.length >= 3 ? picked : [...programsData.vhsPrograms].reverse().slice(0, 6);
+  })();
 
   const filterList = (list) =>
     !q
@@ -70,6 +81,41 @@ export default function ProgramsPage() {
             </h2>
             <p className="lead">Vaishwik Hindi Sammelan Program के अंतर्गत आयोजित होने वाले प्रमुख सत्र एवं संगोष्ठियां।</p>
           </div>
+
+          {milestones.length > 0 && (
+            <div className="vhs-stepper-section" aria-label="सम्मेलन संवाद यात्रा (2012 से 2020)">
+              <Stepper
+                className="vhs-stepper"
+                theme="light"
+                orientation="vertical"
+                linear={false}
+                frame={true}
+                radius={2}
+                width="100%"
+                step={milestoneStep}
+                onStepChange={setMilestoneStep}
+                onFinalStepCompleted={() => setMilestoneStep(1)}
+                backButtonText="पिछला सत्र"
+                nextButtonText="अगला सत्र"
+                completeButtonText="प्रारंभ से देखें"
+              >
+                {milestones.map((m) => (
+                  <Step key={m.id} title={m.title} description={m.category}>
+                    <article className="vhs-stepper-card">
+                      <span className="ledger-index">{m.category}</span>
+                      <h3>{m.title}</h3>
+                      <p>{m.description}</p>
+                      {m.participants && (
+                        <div className="vhs-stepper-meta">
+                          <strong>सहभागिता एवं सम्मान:</strong> {m.participants}
+                        </div>
+                      )}
+                    </article>
+                  </Step>
+                ))}
+              </Stepper>
+            </div>
+          )}
 
           <div className="search-row">
             <input
@@ -146,15 +192,17 @@ export default function ProgramsPage() {
               </span>
             </h2>
             <p className="lead">Indian Languages Other Programs के तहत बहुभाषी साहित्य, अनुवाद और क्षेत्रीय भाषा संरक्षण पहल।</p>
-            <ul className="ledger">
-              {indList.map((prog) => (
-                <li className="ledger-row" key={prog.id}>
-                  <span className="ledger-index">{prog.category}</span>
-                  <span className="ledger-title">{prog.title}</span>
-                  <span className="ledger-desc">{prog.description}</span>
-                </li>
-              ))}
-            </ul>
+            <AnimatedContent distance={16} duration={0.4}>
+              <ul className="ledger">
+                {indList.map((prog) => (
+                  <li className="ledger-row" key={prog.id}>
+                    <span className="ledger-index">{prog.category}</span>
+                    <span className="ledger-title">{prog.title}</span>
+                    <span className="ledger-desc">{prog.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </AnimatedContent>
             <p>आगामी तिथि एवं आयोजन स्थान: <span className="fill" data-fill="program-schedule">{programsData.scheduleSlot}</span></p>
           </div>
 

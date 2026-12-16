@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Book02Icon,
@@ -14,7 +14,11 @@ import Layout from '../components/Layout';
 import SmartLink from '../components/SmartLink';
 import Pagination, { DEFAULT_PAGE_SIZE } from '../components/Pagination';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
 import Folder from '../components/reactbits/Folder';
+import GlideSelect from '../components/reactbits/GlideSelect';
+import RubberSegment from '../components/reactbits/RubberSegment';
+import TiltedCard from '../components/reactbits/TiltedCard';
 import { useContent } from '../context/ContentContext';
 
 const LIBRARY_TABS = [
@@ -32,7 +36,6 @@ export default function PublicationsPage() {
   const [libTab, setLibTab] = useState('books');
   const [writingsPage, setWritingsPage] = useState(1);
   const [selectedDoc, setSelectedDoc] = useState('');
-  const libTabRefs = useRef([]);
 
   const aq = articleQuery.trim().toLowerCase();
   const filteredLatest = !aq
@@ -83,17 +86,15 @@ export default function PublicationsPage() {
     safeWritingsPage * DEFAULT_PAGE_SIZE
   );
 
-  const handleLibKeyDown = (e, idx) => {
-    const len = LIBRARY_TABS.length;
-    let nextIdx = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % len;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + len) % len;
-    if (nextIdx !== null) {
-      e.preventDefault();
-      setLibTab(LIBRARY_TABS[nextIdx].id);
-      libTabRefs.current[nextIdx]?.focus({ preventScroll: true });
-    }
-  };
+  const repoSelectOptions = repoCategories.map((cat) => ({
+    value: cat,
+    label: cat,
+    tag: String(
+      cat === 'सभी'
+        ? validRepo.length
+        : validRepo.filter((item) => (item.category || '').trim() === cat).length
+    ),
+  }));
 
   const credits = (
     <>
@@ -278,22 +279,23 @@ export default function PublicationsPage() {
             <p className="lead">श्रेणी, लेखक और प्रकाशित लेखों का व्यवस्थित भंडार।</p>
           </div>
 
-          <div className="seg" role="tablist" aria-label="प्रकाशित आलेख भंडार श्रेणियां">
-            {repoCategories.map((cat) => (
-              <button
-                key={cat}
-                className="tab"
-                role="tab"
-                type="button"
-                aria-selected={repoCategory === cat}
-                onClick={() => {
-                  setRepoCategory(cat);
+          <div className="search-row">
+            <div className="vhs-filter-control">
+              <span className="vhs-filter-label">श्रेणी चुनें:</span>
+              <GlideSelect
+                className="vhs-glide-select"
+                ariaLabel="प्रकाशित आलेख भंडार श्रेणियां"
+                options={repoSelectOptions}
+                value={repoCategory}
+                onChange={(val) => {
+                  setRepoCategory(val);
                   setRepoPage(1);
                 }}
-              >
-                {cat}
-              </button>
-            ))}
+                menuWidth={340}
+                radius={2}
+                size="md"
+              />
+            </div>
           </div>
 
           <div className="filter-status-bar" role="status" aria-live="polite">
@@ -424,153 +426,205 @@ export default function PublicationsPage() {
         </div>
 
         <div className="container" style={{ marginTop: 'var(--space-2xl)' }}>
-          <div className="seg" role="tablist" aria-label="पुस्तकालय अनुभाग">
-            {LIBRARY_TABS.map((tab, idx) => (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  libTabRefs.current[idx] = el;
-                }}
-                className="tab"
-                role="tab"
-                type="button"
-                id={`lib-tab-${tab.id}`}
-                tabIndex={libTab === tab.id ? 0 : -1}
-                aria-selected={libTab === tab.id}
-                aria-controls="lib-panel"
-                onClick={() => setLibTab(tab.id)}
-                onKeyDown={(e) => handleLibKeyDown(e, idx)}
-              >
-                <ThemeIcon icon={tab.icon} size={17} />
-                <span>{tab.label}</span>
-              </button>
-            ))}
+          <div className="vhs-rubber-wrap">
+            <RubberSegment
+              className="vhs-rubber-segment"
+              aria-label="पुस्तकालय अनुभाग"
+              value={libTab}
+              onChange={(val) => setLibTab(val)}
+              equalSlots={false}
+              radius={2}
+              inset={4}
+              items={LIBRARY_TABS.map((tab) => ({
+                value: tab.id,
+                label: tab.label,
+                icon: <ThemeIcon icon={tab.icon} size={16} />,
+              }))}
+            />
           </div>
 
-          <div id="lib-panel" role="tabpanel" aria-labelledby={`lib-tab-${libTab}`}>
-            {libTab === 'books' && (
-              <div className="book-grid">
-                {publicationsData.library.books.map((b) => (
-                  <article className="book-card" key={b.id}>
-                    <div className="book-cover">
-                      {b.coverImage ? (
-                        <img
-                          className="book-cover-img"
-                          src={b.coverImage}
-                          alt={b.bookName}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="book-cover-fallback" aria-hidden="true">
-                          <span className="book-cover-title">{b.bookName}</span>
-                          <span className="book-cover-author">{b.author}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="book-body">
-                      <span className="ledger-index num">{b.monthYear}</span>
-                      <h3 className="book-title">{b.bookName}</h3>
-                      <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{b.author}</p>
-                      {b.pdfUrl && (
-                        <Link className="btn btn--primary" to={`/read/book/${b.id}`}>
-                          <ThemeIcon icon={Pdf01Icon} size={17} />
-                          <span>PDF पढ़ें (Read PDF)</span>
-                        </Link>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
+          <AnimatedContent key={libTab} trigger="mount" distance={14} duration={0.32}>
+            <div id="lib-panel" aria-label={LIBRARY_TABS.find((t) => t.id === libTab)?.label}>
+              {libTab === 'books' && (
+                <div className="book-grid">
+                  {publicationsData.library.books.map((b) => (
+                    <article className="book-card" key={b.id}>
+                      <TiltedCard
+                        className="vhs-book-tilt"
+                        imageSrc={b.coverImage || undefined}
+                        altText={b.bookName}
+                        captionText={`${b.bookName} — विवरण देखने हेतु क्लिक करें`}
+                        containerWidth="100%"
+                        containerHeight="auto"
+                        imageWidth="100%"
+                        imageHeight="100%"
+                        rotateAmplitude={8}
+                        scaleOnHover={1.03}
+                        glare={0.22}
+                        shadow={0.35}
+                        radius={2}
+                        showTooltip={false}
+                        intro={false}
+                        flipOnClick={true}
+                        backContent={
+                          <div className="vhs-book-back">
+                            <div>
+                              <span className="vhs-book-back-tag">पुस्तक विवरण</span>
+                              <h4 className="vhs-book-back-title" style={{ marginTop: 'var(--space-xs)' }}>
+                                {b.bookName}
+                              </h4>
+                              <p className="vhs-book-back-meta" style={{ marginTop: 'var(--space-xs)' }}>
+                                <strong>लेखक:</strong> {b.author}
+                              </p>
+                              <p className="vhs-book-back-meta" style={{ marginTop: 'var(--space-2xs)' }}>
+                                <strong>प्रकाशन:</strong> {b.monthYear}
+                              </p>
+                            </div>
+                            <span className="vhs-book-back-hint">आवरण देखने हेतु पुनः क्लिक करें</span>
+                          </div>
+                        }
+                      >
+                        {!b.coverImage && (
+                          <div className="book-cover-fallback" aria-hidden="true">
+                            <span className="book-cover-title">{b.bookName}</span>
+                            <span className="book-cover-author">{b.author}</span>
+                          </div>
+                        )}
+                      </TiltedCard>
+                      <div className="book-body">
+                        <span className="ledger-index num">{b.monthYear}</span>
+                        <h3 className="book-title">{b.bookName}</h3>
+                        <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{b.author}</p>
+                        <span className="vhs-book-flip-hint">आवरण पर क्लिक कर के विवरण पलटें</span>
+                        {b.pdfUrl && (
+                          <Link className="btn btn--primary" to={`/read/book/${b.id}`}>
+                            <ThemeIcon icon={Pdf01Icon} size={17} />
+                            <span>PDF पढ़ें (Read PDF)</span>
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
 
-            {libTab === 'magazines' && (
-              <div className="book-grid">
-                {publicationsData.library.magazines.map((m) => (
-                  <article className="book-card" key={m.id}>
-                    <div className="book-cover">
-                      {m.coverImage ? (
-                        <img
-                          className="book-cover-img"
-                          src={m.coverImage}
-                          alt={m.magazineName}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="book-cover-fallback" aria-hidden="true">
-                          <span className="book-cover-title">{m.magazineName}</span>
-                          <span className="book-cover-author">{m.publisher}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="book-body">
-                      <span className="ledger-index num">{m.monthYear}</span>
-                      <h3 className="book-title">{m.magazineName}</h3>
-                      <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{m.publisher}</p>
-                      {m.pdfUrl && (
-                        <Link className="btn btn--primary" to={`/read/magazine/${m.id}`}>
-                          <ThemeIcon icon={Pdf01Icon} size={17} />
-                          <span>PDF पढ़ें (Read PDF)</span>
-                        </Link>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
+              {libTab === 'magazines' && (
+                <div className="book-grid">
+                  {publicationsData.library.magazines.map((m) => (
+                    <article className="book-card" key={m.id}>
+                      <TiltedCard
+                        className="vhs-book-tilt"
+                        imageSrc={m.coverImage || undefined}
+                        altText={m.magazineName}
+                        captionText={`${m.magazineName} — विवरण देखने हेतु क्लिक करें`}
+                        containerWidth="100%"
+                        containerHeight="auto"
+                        imageWidth="100%"
+                        imageHeight="100%"
+                        rotateAmplitude={8}
+                        scaleOnHover={1.03}
+                        glare={0.22}
+                        shadow={0.35}
+                        radius={2}
+                        showTooltip={false}
+                        intro={false}
+                        flipOnClick={true}
+                        backContent={
+                          <div className="vhs-book-back">
+                            <div>
+                              <span className="vhs-book-back-tag">पत्रिका विवरण</span>
+                              <h4 className="vhs-book-back-title" style={{ marginTop: 'var(--space-xs)' }}>
+                                {m.magazineName}
+                              </h4>
+                              <p className="vhs-book-back-meta" style={{ marginTop: 'var(--space-xs)' }}>
+                                <strong>संपादक / प्रकाशक:</strong> {m.publisher}
+                              </p>
+                              <p className="vhs-book-back-meta" style={{ marginTop: 'var(--space-2xs)' }}>
+                                <strong>अंक / आवृत्ति:</strong> {m.monthYear}
+                              </p>
+                            </div>
+                            <span className="vhs-book-back-hint">आवरण देखने हेतु पुनः क्लिक करें</span>
+                          </div>
+                        }
+                      >
+                        {!m.coverImage && (
+                          <div className="book-cover-fallback" aria-hidden="true">
+                            <span className="book-cover-title">{m.magazineName}</span>
+                            <span className="book-cover-author">{m.publisher}</span>
+                          </div>
+                        )}
+                      </TiltedCard>
+                      <div className="book-body">
+                        <span className="ledger-index num">{m.monthYear}</span>
+                        <h3 className="book-title">{m.magazineName}</h3>
+                        <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>{m.publisher}</p>
+                        <span className="vhs-book-flip-hint">आवरण पर क्लिक कर के विवरण पलटें</span>
+                        {m.pdfUrl && (
+                          <Link className="btn btn--primary" to={`/read/magazine/${m.id}`}>
+                            <ThemeIcon icon={Pdf01Icon} size={17} />
+                            <span>PDF पढ़ें (Read PDF)</span>
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
 
-            {libTab === 'writings' && (
-              <div className="table-wrap">
-                <table className="ledger-table ledger-table--responsive">
-                  <thead>
-                    <tr>
-                      <th>प्रकाशित लेख</th>
-                      <th>लेखक</th>
-                      <th>पुस्तक/पत्रिका का नाम</th>
-                      <th>माह/ वर्ष</th>
-                      <th>पठन</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagedWritings.map((w) => (
-                      <tr key={w.id}>
-                        <td data-label="प्रकाशित लेख">
-                          {w.pdfUrl ? (
-                            <Link className="ledger-title-link" to={`/read/writing/${w.id}`}>
-                              {w.articleTitle}
-                            </Link>
-                          ) : (
-                            <span className="ledger-primary-title">{w.articleTitle}</span>
-                          )}
-                        </td>
-                        <td data-label="लेखक">{w.author}</td>
-                        <td data-label="पुस्तक/पत्रिका का नाम">{w.publicationName}</td>
-                        <td className="num" data-label="माह/ वर्ष">{w.monthYear}</td>
-                        <td data-label="पठन">
-                          {w.pdfUrl ? (
-                            <Link className="action-pill" to={`/read/writing/${w.id}`}>
-                              <ThemeIcon icon={Pdf01Icon} size={16} />
-                              <span>PDF पढ़ें</span>
-                            </Link>
-                          ) : (
-                            <span className="muted">संदर्भ</span>
-                          )}
-                        </td>
+              {libTab === 'writings' && (
+                <div className="table-wrap">
+                  <table className="ledger-table ledger-table--responsive">
+                    <thead>
+                      <tr>
+                        <th>प्रकाशित लेख</th>
+                        <th>लेखक</th>
+                        <th>पुस्तक/पत्रिका का नाम</th>
+                        <th>माह/ वर्ष</th>
+                        <th>पठन</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {libTab === 'writings' && (
-              <Pagination
-                totalItems={writingsList.length}
-                currentPage={safeWritingsPage}
-                onPageChange={setWritingsPage}
-                scrollTargetId="books"
-                label="प्रकाशित लेख पृष्ठ नेविगेशन (Published Writings Pagination)"
-              />
-            )}
-          </div>
+                    </thead>
+                    <tbody>
+                      {pagedWritings.map((w) => (
+                        <tr key={w.id}>
+                          <td data-label="प्रकाशित लेख">
+                            {w.pdfUrl ? (
+                              <Link className="ledger-title-link" to={`/read/writing/${w.id}`}>
+                                {w.articleTitle}
+                              </Link>
+                            ) : (
+                              <span className="ledger-primary-title">{w.articleTitle}</span>
+                            )}
+                          </td>
+                          <td data-label="लेखक">{w.author}</td>
+                          <td data-label="पुस्तक/पत्रिका का नाम">{w.publicationName}</td>
+                          <td className="num" data-label="माह/ वर्ष">{w.monthYear}</td>
+                          <td data-label="पठन">
+                            {w.pdfUrl ? (
+                              <Link className="action-pill" to={`/read/writing/${w.id}`}>
+                                <ThemeIcon icon={Pdf01Icon} size={16} />
+                                <span>PDF पढ़ें</span>
+                              </Link>
+                            ) : (
+                              <span className="muted">संदर्भ</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {libTab === 'writings' && (
+                <Pagination
+                  totalItems={writingsList.length}
+                  currentPage={safeWritingsPage}
+                  onPageChange={setWritingsPage}
+                  scrollTargetId="books"
+                  label="प्रकाशित लेख पृष्ठ नेविगेशन (Published Writings Pagination)"
+                />
+              )}
+            </div>
+          </AnimatedContent>
 
           <div className="folder-shelf">
             <div className="folder-slot">

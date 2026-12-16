@@ -186,3 +186,434 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Impact & Community Stats Strip (CountUp) */
+.impact-strip {
+  background: var(--color-paper-2);
+  border-top: var(--rule-double) double var(--color-ink);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding-block: var(--space-xl);
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-columns);
+}
+
+.impact-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-accent);
+  min-width: 0;
+}
+
+.impact-number {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.2vw + 0.5rem, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.impact-label {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+.impact-sub {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 60rem) {
+  .impact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+
+@media (max-width: 34rem) {
+  .impact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* RubberSegment Vellum override */
+.vhs-rubber-wrap {
+  margin-bottom: var(--space-xl);
+  max-width: 100%;
+}
+
+.vhs-rubber-segment.rubber-segment {
+  --rs-track: var(--color-paper-2);
+  --rs-thumb: var(--color-ink);
+  --rs-ink: var(--color-ink);
+  --rs-ink-active: var(--color-paper);
+  --rs-radius: var(--radius-card);
+  --rs-thumb-radius: var(--radius-card);
+  --rs-inset: 4px;
+  --rs-h: 48px;
+  --rs-font: 0.9375rem;
+  --rs-pad: 18px;
+  max-width: 100%;
+  border: var(--rule-hair) solid var(--color-ink);
+  box-shadow: none;
+}
+
+.vhs-rubber-segment .rubber-segment__item {
+  height: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.band--pigment .vhs-rubber-segment.rubber-segment {
+  --rs-track: color-mix(in oklab, var(--color-field-ink) 10%, transparent);
+  --rs-thumb: var(--color-field-ink);
+  --rs-ink: var(--color-field-ink);
+  --rs-ink-active: var(--color-field);
+  border-color: color-mix(in oklab, var(--color-field-ink) 55%, transparent);
+}
+
+/* Stepper Vellum override (Conference Journey) */
+.vhs-stepper-section {
+  margin-bottom: var(--space-2xl);
+}
+
+.vhs-stepper.stepper {
+  --stepper-frame: var(--color-paper-2);
+  --stepper-frame-edge: var(--color-rule);
+  --stepper-frame-highlight: var(--color-paper);
+  --stepper-frame-shadow: none;
+  --stepper-tile: var(--color-paper);
+  --stepper-tile-edge: var(--color-rule);
+  --stepper-tile-highlight: var(--color-paper);
+  --stepper-tile-shadow: none;
+  --stepper-well: var(--color-paper-3);
+  --stepper-track: var(--color-rule);
+  --stepper-ink: var(--color-ink);
+  --stepper-muted: var(--color-muted);
+  --stepper-faint: var(--color-rule);
+  --stepper-solid: var(--color-accent);
+  --stepper-solid-ink: var(--color-accent-ink);
+  --stepper-hover-fill: var(--color-accent-soft);
+  width: 100%;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-double) double var(--color-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vhs-stepper .stepper__rim {
+  display: none;
+}
+
+.vhs-stepper.stepper--vertical .stepper__header {
+  width: 270px;
+  max-width: 44%;
+}
+
+.vhs-stepper .stepper__title {
+  font-size: var(--text-sm);
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.vhs-stepper .stepper__description {
+  font-size: var(--text-xs);
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.vhs-stepper .stepper__button {
+  min-height: 42px;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  border: var(--rule-hair) solid var(--color-ink);
+}
+
+.vhs-stepper .stepper__button--next {
+  border-color: var(--color-accent);
+}
+
+.vhs-stepper-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.vhs-stepper-card h3 {
+  font-size: var(--text-title);
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.vhs-stepper-card p {
+  color: var(--color-ink-2);
+  line-height: 1.65;
+}
+
+.vhs-stepper-meta {
+  padding-top: var(--space-xs);
+  border-top: 1px dashed var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* Carousel Vellum override (Six Guardian Divisions) */
+.vhs-carousel.carousel-container {
+  --carousel-frame: var(--color-paper);
+  --carousel-frame-edge: var(--color-rule);
+  --carousel-frame-highlight: var(--color-paper);
+  --carousel-frame-shadow: none;
+  --carousel-tile: var(--color-paper);
+  --carousel-tile-edge: var(--color-rule);
+  --carousel-tile-highlight: var(--color-paper);
+  --carousel-tile-shadow: none;
+  --carousel-ink: var(--color-ink);
+  --carousel-muted: var(--color-ink-2);
+  --carousel-faint: var(--color-rule);
+  --carousel-soft: var(--color-muted);
+  --carousel-badge: var(--color-accent-soft);
+  --carousel-hover: none;
+  --carousel-press: none;
+}
+
+.vhs-carousel .carousel-stage {
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-double) double var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vhs-carousel .carousel-frame-rim {
+  display: none;
+}
+
+.vhs-carousel .carousel-card {
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.vhs-carousel .carousel-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-ink);
+  box-shadow: none;
+}
+
+.vhs-division-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: var(--space-lg);
+  background: var(--color-paper);
+  box-sizing: border-box;
+}
+
+.vhs-division-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.vhs-division-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-deep);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  border-radius: var(--radius-card);
+}
+
+.vhs-division-title {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.vhs-division-en {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.vhs-division-summary {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+
+.vhs-division-note {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-muted);
+  padding-top: var(--space-xs);
+  border-top: 1px dashed var(--color-rule);
+}
+
+/* TiltedCard Vellum override (Library Covers) */
+.vhs-book-tilt.tilted-card {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto !important;
+  --tc-rim-color: var(--color-rule);
+  --tc-rim-light: rgba(255, 255, 255, 0.5);
+  --tc-shadow-color: color-mix(in oklch, var(--color-ink) 28%, transparent);
+}
+
+.vhs-book-tilt .tilted-card__body {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.vhs-book-tilt .tilted-card__shadow {
+  width: 92% !important;
+  height: 92% !important;
+}
+
+.vhs-book-tilt .tilted-card__img {
+  object-fit: cover;
+}
+
+.vhs-book-back {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background: var(--color-paper);
+  border-left: 5px solid var(--color-accent);
+  color: var(--color-ink);
+  box-sizing: border-box;
+}
+
+.vhs-book-back-tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.vhs-book-back-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.vhs-book-back-meta {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.vhs-book-back-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  border-top: 1px dashed var(--color-rule);
+  padding-top: var(--space-xs);
+}
+
+.vhs-book-flip-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* GlideSelect Vellum override */
+.vhs-filter-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.vhs-filter-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.vhs-glide-select.glide-select {
+  --gs-accent: var(--color-accent);
+  --gs-surface: var(--color-paper);
+  --gs-highlight: var(--color-accent-soft);
+  --gs-text: var(--color-ink);
+  --gs-radius: var(--radius-card);
+  --gs-inner-radius: var(--radius-card);
+  --gs-chip: 44px;
+  --gs-row: 40px;
+  --gs-font: 0.9375rem;
+  z-index: var(--z-dropdown);
+}
+
+.vhs-glide-select .glide-select__trigger {
+  border: var(--rule-hair) solid var(--color-ink);
+  box-shadow: none;
+  max-width: min(88vw, 340px);
+}
+
+.vhs-glide-select .glide-select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vhs-glide-select .glide-select__menu {
+  max-width: min(90vw, 360px);
+  border: var(--rule-hair) solid var(--color-ink);
+  box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--color-ink) 28%, transparent);
+}
+
+.vhs-glide-select .glide-select__option {
+  height: auto;
+  min-height: var(--gs-row);
+  padding: 8px 10px;
+}
+
+.vhs-glide-select .glide-select__name {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Pillars 2x2 Spotlight Grid (AboutPage) */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-columns);
+}
+
+@media (max-width: 48rem) {
+  .pillars-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

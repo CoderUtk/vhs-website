@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Award01Icon,
@@ -14,9 +14,13 @@ import {
 import Layout from '../components/Layout';
 import YouTubeIcon from '../components/YouTubeIcon';
 import { SectionIcon, ThemeIcon } from '../components/ThemeIcon';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
 import AnimatedList from '../components/reactbits/AnimatedList';
-import SpotlightCard from '../components/reactbits/SpotlightCard';
+import Carousel from '../components/reactbits/Carousel';
+import CountUp from '../components/reactbits/CountUp';
 import FadeContent from '../components/reactbits/FadeContent';
+import RubberSegment from '../components/reactbits/RubberSegment';
+import SpotlightCard from '../components/reactbits/SpotlightCard';
 import { useContent } from '../context/ContentContext';
 
 export default function HomePage() {
@@ -26,11 +30,39 @@ export default function HomePage() {
     programs: programsData,
     gallery: galleryData,
     newsletters,
+    rakshak: rakshakData,
   } = useContent();
   const [programTab, setProgramTab] = useState('vhs');
-  const vhsTabRef = useRef(null);
-  const indianTabRef = useRef(null);
   const navigate = useNavigate();
+
+  const divisions = rakshakData?.divisions || [];
+  const divisionSlides = divisions.map((div) => (
+    <div className="vhs-division-slide" key={div.id}>
+      <div>
+        <div className="vhs-division-head">
+          <span className="vhs-division-badge">प्रभाग {div.number}</span>
+          <ThemeIcon icon={Shield01Icon} size={18} />
+        </div>
+        <h3 className="vhs-division-title" style={{ marginTop: 'var(--space-sm)' }}>
+          {div.title}
+        </h3>
+        <div className="vhs-division-en" lang="en" translate="no">
+          {div.titleEn}
+        </div>
+        <p className="vhs-division-summary" style={{ marginTop: 'var(--space-sm)' }}>
+          {div.summary}
+        </p>
+      </div>
+      <div>
+        <p className="vhs-division-note">{div.slotNote}</p>
+        <div style={{ marginTop: 'var(--space-sm)' }}>
+          <Link className="ledger-link" to={`/bhasha-rakshak#${div.id}`}>
+            {div.title} विवरण देखें →
+          </Link>
+        </div>
+      </div>
+    </div>
+  ));
 
   const newsItems = newsData.newsItems.map((item) => ({
     title: item.title,
@@ -98,6 +130,41 @@ export default function HomePage() {
               />
             </figure>
             <p className="caption">{site.heroImage.caption}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="impact-strip" aria-label="समुदाय एवं प्रमुख आंकड़े">
+        <div className="container">
+          <div className="impact-grid">
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={12500} separator="," suffix="+" duration={1.3} />
+              </span>
+              <span className="impact-label">सक्रिय भाषा-प्रेमी सदस्य</span>
+              <span className="impact-sub">गूगल ई-मेल एवं सोशल मीडिया मंच</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={8500} separator="," suffix="+" duration={1.3} />
+              </span>
+              <span className="impact-label">गूगल समूह संवाद सदस्य</span>
+              <span className="impact-sub" translate="no">hindimumbai@googlegroups.com</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={2012} duration={1.1} />
+              </span>
+              <span className="impact-label">आधारशिला वर्ष (मुंबई)</span>
+              <span className="impact-sub">वैश्विक हिंदी सम्मेलन एवं ई-संगोष्ठी</span>
+            </div>
+            <div className="impact-stat">
+              <span className="impact-number">
+                <CountUp to={divisions.length || 6} duration={0.9} />
+              </span>
+              <span className="impact-label">भारतीय भाषा रक्षक प्रभाग</span>
+              <span className="impact-sub">प्रहरी, सेनानी, विश्वदूत व सम्मान</span>
+            </div>
           </div>
         </div>
       </section>
@@ -189,67 +256,48 @@ export default function HomePage() {
             <p className="lead">वैश्विक हिंदी सम्मेलन कार्यक्रम तथा भारतीय भाषाओं के नए कार्यक्रम।</p>
           </div>
 
-          <div
-            className="seg"
-            role="tablist"
-            aria-label="कार्यक्रम श्रेणियां"
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                const next = programTab === 'vhs' ? 'indian' : 'vhs';
-                setProgramTab(next);
-                (next === 'vhs' ? vhsTabRef : indianTabRef).current?.focus({ preventScroll: true });
-              }
-            }}
-          >
-            <button
-              ref={vhsTabRef}
-              className="tab"
-              role="tab"
-              type="button"
-              id="tab-home-vhs"
-              tabIndex={programTab === 'vhs' ? 0 : -1}
-              aria-selected={programTab === 'vhs'}
-              aria-controls="panel-home-programs"
-              onClick={() => setProgramTab('vhs')}
-            >
-              वैश्विक हिंदी सम्मेलन कार्यक्रम
-            </button>
-            <button
-              ref={indianTabRef}
-              className="tab"
-              role="tab"
-              type="button"
-              id="tab-home-indian"
-              tabIndex={programTab === 'indian' ? 0 : -1}
-              aria-selected={programTab === 'indian'}
-              aria-controls="panel-home-programs"
-              onClick={() => setProgramTab('indian')}
-            >
-              भारतीय भाषाओं के नए कार्यक्रम
-            </button>
+          <div className="vhs-rubber-wrap">
+            <RubberSegment
+              className="vhs-rubber-segment"
+              aria-label="कार्यक्रम श्रेणियां"
+              value={programTab}
+              onChange={(next) => setProgramTab(next)}
+              equalSlots={false}
+              radius={2}
+              inset={4}
+              items={[
+                { value: 'vhs', label: 'वैश्विक हिंदी सम्मेलन कार्यक्रम' },
+                { value: 'indian', label: 'भारतीय भाषाओं के नए कार्यक्रम' },
+              ]}
+            />
           </div>
 
-          <ul
-            className="ledger"
-            id="panel-home-programs"
-            role="tabpanel"
-            aria-labelledby={programTab === 'vhs' ? 'tab-home-vhs' : 'tab-home-indian'}
+          <AnimatedContent
+            key={programTab}
+            trigger="mount"
+            distance={14}
+            duration={0.32}
           >
-            {(programTab === 'vhs' ? programsData.vhsPrograms : programsData.indianLanguagePrograms).map((prog) => (
-              <li className="ledger-row" key={prog.id}>
-                <span className="ledger-index">{prog.category}</span>
-                <span className="ledger-title">{prog.title}</span>
-                <span className="ledger-desc">{prog.description}</span>
-                <Link
-                  className="ledger-link"
-                  to={programTab === 'vhs' ? '/karyakram#vhs' : '/karyakram#indian-languages'}
-                >
-                  पूरा कार्यक्रम
-                </Link>
-              </li>
-            ))}
-          </ul>
+            <ul
+              className="ledger"
+              id="panel-home-programs"
+              aria-label={programTab === 'vhs' ? 'वैश्विक हिंदी सम्मेलन कार्यक्रम' : 'भारतीय भाषाओं के नए कार्यक्रम'}
+            >
+              {(programTab === 'vhs' ? programsData.vhsPrograms : programsData.indianLanguagePrograms).map((prog) => (
+                <li className="ledger-row" key={prog.id}>
+                  <span className="ledger-index">{prog.category}</span>
+                  <span className="ledger-title">{prog.title}</span>
+                  <span className="ledger-desc">{prog.description}</span>
+                  <Link
+                    className="ledger-link"
+                    to={programTab === 'vhs' ? '/karyakram#vhs' : '/karyakram#indian-languages'}
+                  >
+                    पूरा कार्यक्रम
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </AnimatedContent>
         </div>
       </section>
 
@@ -375,7 +423,14 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="grid-3 video-grid" style={{ marginBottom: 0 }}>
+            <AnimatedContent
+              distance={20}
+              duration={0.45}
+              stagger={0.08}
+              threshold={0.08}
+              className="grid-3 video-grid"
+              style={{ marginBottom: 0 }}
+            >
               {galleryData.videos.slice(0, 3).map((v) => (
                 <article className="video-card" key={v.id}>
                   <div className="video-frame">
@@ -397,7 +452,7 @@ export default function HomePage() {
                   </div>
                 </article>
               ))}
-            </div>
+            </AnimatedContent>
           </div>
         </div>
       </section>
@@ -405,16 +460,31 @@ export default function HomePage() {
       <section className="section band--paper" aria-labelledby="rakshak-home-title">
         <div className="container split split--reverse">
           <div className="split-media">
-            <figure className="photo photo--split" data-slot="books" data-alt="प्राचीन एवं सांस्कृतिक पुस्तकों का संग्रह">
-              <img
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Old_Books_01.JPG/1280px-Old_Books_01.JPG"
-                sizes="(min-width: 60rem) 42vw, 100vw"
-                width="2400"
-                height="2466"
-                loading="lazy"
-                alt="चमड़े की जिल्द वाली चार प्राचीन पुस्तकों का संग्रह"
+            {divisionSlides.length > 0 ? (
+              <Carousel
+                className="vhs-carousel"
+                theme="light"
+                items={divisionSlides}
+                baseWidth={520}
+                aspectRatio={1.28}
+                effect="slide"
+                indicator="dots"
+                arrows={true}
+                loop={true}
+                radius={2}
               />
-            </figure>
+            ) : (
+              <figure className="photo photo--split" data-slot="books" data-alt="प्राचीन एवं सांस्कृतिक पुस्तकों का संग्रह">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Old_Books_01.JPG/1280px-Old_Books_01.JPG"
+                  sizes="(min-width: 60rem) 42vw, 100vw"
+                  width="2400"
+                  height="2466"
+                  loading="lazy"
+                  alt="चमड़े की जिल्द वाली चार प्राचीन पुस्तकों का संग्रह"
+                />
+              </figure>
+            )}
           </div>
 
           <div className="split-copy">

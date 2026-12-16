@@ -2340,3 +2340,95 @@ body {
     background: var(--color-accent-soft);
   }
 }
+
+/* Executive Committee CircularGallery & Contact Section */
+.committee-carousel-wrap {
+  position: relative;
+  height: 520px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+@media (max-width: 48rem) {
+  .committee-carousel-wrap {
+    height: 440px;
+  }
+}
+
+.committee-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.committee-roster-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-out), background var(--dur-micro) var(--ease-out);
+}
+
+.committee-roster-btn strong {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.committee-roster-btn span {
+  color: var(--color-muted);
+}
+
+.committee-roster-btn.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.committee-roster-btn.is-active span {
+  color: var(--color-accent-ink);
+  opacity: 0.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .committee-roster-btn:not(.is-active):hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+}
+
+.contact-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: var(--space-lg) 0 0;
+}
+
+.contact-details-list > div {
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.contact-details-list dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.contact-details-list dd {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-ink);
+}
