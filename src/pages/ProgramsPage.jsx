@@ -6,7 +6,7 @@ import AnimatedContent from '../components/reactbits/AnimatedContent';
 import Stepper, { Step } from '../components/reactbits/Stepper';
 import { useContent } from '../context/ContentContext';
 
-const MILESTONE_IDS = ['vhs-2012', 'vhs-2014', 'vhs-2016-jan', 'vhs-2018', 'vhs-2019', 'vhs-2020'];
+const MILESTONE_IDS = ['vhs-2012', 'vhs-2014', 'vhs-2018-06-09', 'vhs-2020', 'vhs-2022-11-26', 'vhs-2025-10-09'];
 
 export default function ProgramsPage() {
   const { programs: programsData } = useContent();
@@ -76,14 +76,14 @@ export default function ProgramsPage() {
                 <span>वैश्विक हिंदी सम्मेलन कार्यक्रम</span>
               </span>
               <span className="head-en" lang="en" translate="no">
-                Vaishwik Hindi Sammelan Conferences (2012 to 2020)
+                Vaishwik Hindi Sammelan Conferences &amp; Seminars (2012 to 2025)
               </span>
             </h2>
             <p className="lead">Vaishwik Hindi Sammelan Program के अंतर्गत आयोजित होने वाले प्रमुख सत्र एवं संगोष्ठियां।</p>
           </div>
 
           {milestones.length > 0 && (
-            <div className="vhs-stepper-section" aria-label="सम्मेलन संवाद यात्रा (2012 से 2020)">
+            <div className="vhs-stepper-section" aria-label="सम्मेलन संवाद यात्रा (2012 से 2025)">
               <Stepper
                 className="vhs-stepper"
                 theme="light"

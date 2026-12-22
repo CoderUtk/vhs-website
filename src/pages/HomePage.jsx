@@ -283,7 +283,7 @@ export default function HomePage() {
               id="panel-home-programs"
               aria-label={programTab === 'vhs' ? 'वैश्विक हिंदी सम्मेलन कार्यक्रम' : 'भारतीय भाषाओं के नए कार्यक्रम'}
             >
-              {(programTab === 'vhs' ? programsData.vhsPrograms : programsData.indianLanguagePrograms).map((prog) => (
+              {(programTab === 'vhs' ? programsData.vhsPrograms.slice(0, 8) : programsData.indianLanguagePrograms).map((prog) => (
                 <li className="ledger-row" key={prog.id}>
                   <span className="ledger-index">{prog.category}</span>
                   <span className="ledger-title">{prog.title}</span>
@@ -297,6 +297,13 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
+            {programTab === 'vhs' && programsData.vhsPrograms.length > 8 && (
+              <div style={{ marginTop: 'var(--space-lg)' }}>
+                <Link className="btn btn--light" to="/karyakram#vhs">
+                  सभी {programsData.vhsPrograms.length} कार्यक्रम देखें →
+                </Link>
+              </div>
+            )}
           </AnimatedContent>
         </div>
       </section>

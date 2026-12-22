@@ -129,7 +129,8 @@
         "id": "book-1",
         "bookName": "राजभाषा संदर्शिका (सह-लेखन)",
         "author": "डॉ. मोतीलाल गुप्ता, डॉ. कामिनी गुप्ता, डॉ. अनंत श्रीमाली, कलीमुल्लाह खान",
-        "monthYear": "प्रकाशन विवरण संकलित"
+        "monthYear": "नारायण प्रकाशन, भायंदर, ठाणे, महाराष्ट्र - 15-08-2003",
+        "coverImage": "/api/media/images/1797831893091-84e027f2bf79.webp"
       },
       {
         "id": "book-2",
@@ -166,6 +167,24 @@
       }
     ],
     "publishedWritings": [
+      {
+        "id": "pub-art-1797833160420-powi",
+        "articleTitle": "",
+        "author": "",
+        "publicationName": "",
+        "monthYear": "",
+        "coverImage": "",
+        "pdfUrl": ""
+      },
+      {
+        "id": "pub-art-1797833114540-qz3y",
+        "articleTitle": "",
+        "author": "",
+        "publicationName": "",
+        "monthYear": "",
+        "coverImage": "",
+        "pdfUrl": ""
+      },
       {
         "id": "pub-art-1",
         "articleTitle": "हिंदी एवं भारतीय भाषाओं का समन्वय",
